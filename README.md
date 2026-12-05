@@ -62,7 +62,7 @@ Active
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT - see [LICENSE](LICENSE)
 
 ---
 
@@ -109,10 +109,10 @@ Plan → Calendar: choose a local workout time.
 
 The own descriptions and diagrams were prepared with reference to:
 
-- [ACE — Lateral Raise](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/)
-- [Catalyst Athletics — Hammer Curl](https://www.catalystathletics.com/exercise/841/Hammer-Curl/)
-- [ACE — Triceps Extension](https://www.acefitness.org/resources/everyone/exercise-library/74/triceps-extension/)
-- [ACE — Push-up](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/)
+- [ACE - Lateral Raise](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/)
+- [Catalyst Athletics - Hammer Curl](https://www.catalystathletics.com/exercise/841/Hammer-Curl/)
+- [ACE - Triceps Extension](https://www.acefitness.org/resources/everyone/exercise-library/74/triceps-extension/)
+- [ACE - Push-up](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/)
 
 The diagrams are simplified; full demonstrations are linked at the exercises.
 
