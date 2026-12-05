@@ -6,7 +6,7 @@
 
 [![License](https://img.shields.io/github/license/pi0trdotsys/Push-Pal)](LICENSE) [![CI](https://github.com/pi0trdotsys/Push-Pal/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Push-Pal/actions/workflows/ci.yml)
 
-Osobisty plan treningowy — aplikacja React + TypeScript, dostępna jako web oraz Android (Capacitor). Treningi działają offline; konto i model AI nie są wymagane.
+Osobisty plan treningowy - aplikacja React + TypeScript, dostępna jako web oraz Android (Capacitor). Treningi działają offline; konto i model AI nie są wymagane.
 
 ## Zrzuty ekranu
 
@@ -62,7 +62,7 @@ Aktywny
 
 ## Licencja
 
-MIT — zob. [LICENSE](LICENSE)
+MIT - zob. [LICENSE](LICENSE)
 
 ---
 
@@ -91,7 +91,7 @@ Analiza lokalna rozdziela pompki, hantle i aktywności dodatkowe. Pokazuje dane 
 
 ## Widget Android
 
-Natywny `TrainingWidgetProvider` obsługuje zmianę rozmiaru w obu kierunkach. Na Androidzie 12+ udostępnia zestaw responsywnych układów; starsze wersje korzystają z rozmiarów podanych przez launcher. Minimalny obszar: 100 × 80 dp. Wyświetla rodzaj treningu, cel, czas, opcję startu/wznowienia i — na dużym obszarze — tygodniową sumę. Kliknięcie prowadzi do przygotowania treningu, nie uruchamia samodzielnie licznika.
+Natywny `TrainingWidgetProvider` obsługuje zmianę rozmiaru w obu kierunkach. Na Androidzie 12+ udostępnia zestaw responsywnych układów; starsze wersje korzystają z rozmiarów podanych przez launcher. Minimalny obszar: 100 × 80 dp. Wyświetla rodzaj treningu, cel, czas, opcję startu/wznowienia i - na dużym obszarze - tygodniową sumę. Kliknięcie prowadzi do przygotowania treningu, nie uruchamia samodzielnie licznika.
 
 Dane są przekazywane do SharedPreferences przez `TrainingWidgetPlugin`. Widget odczytuje je także przy zamkniętej aplikacji. Odświeża się po zapisach, na żądanie systemu co około 30 min oraz po zmianie daty/czasu/strefy. System może opóźnić odświeżenie. Po końcu zapisanego okna widget wylicza kolejne dni na podstawie początku rytmu i celów.
 
@@ -109,10 +109,10 @@ Plan → Kalendarz: wybierz lokalną godzinę treningu.
 
 Własne opisy i schematy opracowano z odniesieniem do:
 
-- [ACE — Lateral Raise](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/)
-- [Catalyst Athletics — Hammer Curl](https://www.catalystathletics.com/exercise/841/Hammer-Curl/)
-- [ACE — Triceps Extension](https://www.acefitness.org/resources/everyone/exercise-library/74/triceps-extension/)
-- [ACE — Push-up](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/)
+- [ACE - Lateral Raise](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/)
+- [Catalyst Athletics - Hammer Curl](https://www.catalystathletics.com/exercise/841/Hammer-Curl/)
+- [ACE - Triceps Extension](https://www.acefitness.org/resources/everyone/exercise-library/74/triceps-extension/)
+- [ACE - Push-up](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/)
 
 Schematy są uproszczone; pełne demonstracje są podlinkowane przy ćwiczeniach.
 
