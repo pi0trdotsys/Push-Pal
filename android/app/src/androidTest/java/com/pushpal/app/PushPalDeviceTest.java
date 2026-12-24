@@ -5,10 +5,12 @@ import static org.junit.Assert.*;
 import android.app.Instrumentation;
 import android.app.Activity;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.provider.CalendarContract;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.view.View;
@@ -24,6 +26,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -230,5 +235,42 @@ public class PushPalDeviceTest {
             }catch(Throwable error){failure.set(error);}
         });
         if(failure.get()!=null)throw new AssertionError("Widget rendering",failure.get());
+    }
+    /** The widget speaks the language of the app, whatever the phone speaks; data without a language is Polish. */
+    @Test public void nativeWidgetSpeaksTheLanguageOfTheApp() throws Exception {
+        Context context=instrumentation.getTargetContext();
+        Method layout=TrainingWidgetProvider.class.getDeclaredMethod("layout",Context.class,int.class,int.class,int.class);
+        layout.setAccessible(true);
+        SharedPreferences saved=context.getSharedPreferences("push_widget",0);
+        String original=saved.getString("payload",null);
+        String today=new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date());
+        String[][] expected={
+            {"en","\"language\":\"en\",","PUSH · PUSH-UPS","5 sets · about 15 min","60 push-ups / 7 days","Start"},
+            {"pl","\"language\":\"pl\",","PUSH · POMPKI","5 serii · około 15 min","60 pompek / 7 dni","Start"},
+            {"old","","PUSH · POMPKI","5 serii · około 15 min","60 pompek / 7 dni","Start"}};
+        AtomicReference<Throwable> failure=new AtomicReference<>();
+        try {
+            for(String[] e:expected){
+                saved.edit().putString("payload","{"+e[1]+"\"startDate\":\""+today+"\",\"volume\":60,\"plan\":[{\"date\":\""+today+"\",\"training\":\"pushups\",\"sets\":[12,12,12,12,12],\"rest\":135}],\"history\":[{\"date\":\""+today+"\",\"reps\":60,\"completed\":false,\"training\":\"pushups\"}],\"active\":false}").commit();
+                instrumentation.runOnMainSync(()->{
+                    try {
+                        View view=((RemoteViews)layout.invoke(null,context,123,240,220)).apply(context,new FrameLayout(context));
+                        int[] ids={R.id.widget_title,R.id.widget_detail,R.id.widget_trend,R.id.widget_action};
+                        for(int i=0;i<ids.length;i++)assertEquals(e[0],e[i+2],((TextView)view.findViewById(ids[i])).getText().toString());
+                        float density=context.getResources().getDisplayMetrics().density;
+                        view.measure(View.MeasureSpec.makeMeasureSpec((int)(240*density),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec((int)(220*density),View.MeasureSpec.EXACTLY));
+                        view.layout(0,0,view.getMeasuredWidth(),view.getMeasuredHeight());
+                        Bitmap image=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);
+                        view.draw(new Canvas(image));
+                        try(FileOutputStream file=new FileOutputStream(new File(context.getCacheDir(),"widget-"+e[0]+"-test.png"))){image.compress(Bitmap.CompressFormat.PNG,100,file);}
+                    }catch(Throwable error){failure.set(error);}
+                });
+                if(failure.get()!=null)throw new AssertionError("Widget language",failure.get());
+            }
+        } finally {
+            if(original==null)saved.edit().remove("payload").commit();
+            else saved.edit().putString("payload",original).commit();
+            TrainingWidgetProvider.updateAll(context);
+        }
     }
 }
