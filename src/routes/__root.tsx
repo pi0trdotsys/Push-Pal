@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppUpdateDialog } from "../components/app-update";
 import { BottomNav } from "../components/bottom-nav";
+import { useUpdateBusy } from "../lib/app-update";
 import { refreshCalendar, useAppState } from "../lib/session-store";
 import { consumeWidgetLaunch } from "../lib/widget-bridge";
 
@@ -133,6 +134,7 @@ function RootComponent() {
   const router = useRouter();
   const app = useAppState();
   const training = useRouterState({ select: (s) => s.location.pathname === "/session" });
+  useUpdateBusy(training);
   useEffect(() => {
     const launch = () => {
       void consumeWidgetLaunch().then((session) => {
@@ -169,8 +171,8 @@ function RootComponent() {
           <Outlet />
 
           <BottomNav />
-          {/* Never over a workout in progress. */}
-          {!training && <AppUpdateDialog polish />}
+          {/* Never by itself over a workout in progress. */}
+          <AppUpdateDialog polish quiet={training} />
         </div>
       </div>
     </QueryClientProvider>
