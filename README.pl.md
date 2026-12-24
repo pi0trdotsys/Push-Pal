@@ -24,6 +24,7 @@ Osobisty plan treningowy - aplikacja React + TypeScript, dostępna jako web oraz
 - Lokalna analiza ostatnich 7 dni i historii serii; po trzech porównywalnych sesjach propozycja małej zmiany celu, zawsze wymagająca akceptacji.
 - Natywny widget Android (zmiana rozmiaru, responsywne układy na Androidzie 12+).
 - Eksport do kalendarza: systemowy edytor wydarzenia w Androidzie, plik `.ics` w webie, eksport 30 dni `.ics`.
+- Aktualizacje z wnętrza aplikacji na Androidzie: aplikacja znajduje nową wersję w wydaniach tego repozytorium na GitHubie, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Nie przerywa treningu.
 
 ## Stos technologiczny
 

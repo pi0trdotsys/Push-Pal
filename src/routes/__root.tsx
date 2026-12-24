@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -11,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AppUpdateDialog } from "../components/app-update";
 import { BottomNav } from "../components/bottom-nav";
 import { refreshCalendar, useAppState } from "../lib/session-store";
 import { consumeWidgetLaunch } from "../lib/widget-bridge";
@@ -130,6 +132,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const app = useAppState();
+  const training = useRouterState({ select: (s) => s.location.pathname === "/session" });
   useEffect(() => {
     const launch = () => {
       void consumeWidgetLaunch().then((session) => {
@@ -166,6 +169,8 @@ function RootComponent() {
           <Outlet />
 
           <BottomNav />
+          {/* Never over a workout in progress. */}
+          {!training && <AppUpdateDialog polish />}
         </div>
       </div>
     </QueryClientProvider>

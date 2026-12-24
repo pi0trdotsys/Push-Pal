@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { AppUpdateCard } from "@/components/app-update";
 import { DayRow } from "@/components/day-row";
 import { PlanEditor } from "@/components/plan-editor";
 import { CalendarOptions } from "@/components/calendar-options";
@@ -195,6 +196,7 @@ function PlanPage() {
           </p>
         )}
       </section>
+      <AppUpdateCard polish />
     </main>
   );
 }

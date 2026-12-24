@@ -24,6 +24,7 @@ A personal training plan app (React + TypeScript), available as a web app and as
 - Local analysis of the last 7 days and set history; a small goal change is suggested after three comparable sessions and always requires your acceptance.
 - Native Android home-screen widget (resizable, responsive layouts on Android 12+).
 - Calendar export: system event editor on Android, `.ics` download on web, 30-day `.ics` export.
+- Updates from inside the Android app: it finds a new version in this repository's releases on GitHub, lists everything that changed and installs it once you confirm. It never interrupts a workout.
 
 ## Tech stack
 
