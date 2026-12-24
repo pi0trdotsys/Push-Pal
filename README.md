@@ -49,7 +49,7 @@ The pictures show sample data.
 
 ### Update
 
-The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Push-Pal/releases). It looks for them when you open it, at most every 6 hours. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your data stays. You can also check by hand and read the history of changes under **Aktualizacje** at the end of the Plan tab.
+The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Push-Pal/releases). It looks for them when you open it, at most every 6 hours. About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of changes and an **Update** button. A switch in the **Updates** section turns the notifications off. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your data stays. You can also check by hand and read the history of changes under **Aktualizacje** at the end of the Plan tab.
 
 Version 1.0.0 cannot do this yet: take the next version from the release page yourself.
 

@@ -49,7 +49,7 @@ Zrzuty pokazują przykładowe dane.
 
 ### Aktualizacja
 
-Aplikacja bierze nowe wersje z [wydań](https://github.com/pi0trdotsys/Push-Pal/releases) tego repozytorium. Sprawdza je po otwarciu, najwyżej co 6 godzin. Przed instalacją upewnia się, że plik jest dokładnie tym, który tu opublikowano, jest nowszy i ma podpis tym samym kluczem. Twoje dane zostają. Możesz też sprawdzić ręcznie i przeczytać historię zmian w sekcji **Aktualizacje** na końcu zakładki Plan.
+Aplikacja bierze nowe wersje z [wydań](https://github.com/pi0trdotsys/Push-Pal/releases) tego repozytorium. Sprawdza je po otwarciu, najwyżej co 6 godzin. Raz na dobę sprawdza też w tle, także gdy nikt jej nie otwiera, i wysyła jedno powiadomienie na wersję: z listą zmian i przyciskiem **Zaktualizuj**. Powiadomienia wyłączysz przełącznikiem w sekcji **Aktualizacje**. Przed instalacją upewnia się, że plik jest dokładnie tym, który tu opublikowano, jest nowszy i ma podpis tym samym kluczem. Twoje dane zostają. Możesz też sprawdzić ręcznie i przeczytać historię zmian w sekcji **Aktualizacje** na końcu zakładki Plan.
 
 Wersja 1.0.0 jeszcze tego nie potrafi: następną wersję pobierz sam ze strony wydań.
 

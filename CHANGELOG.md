@@ -12,6 +12,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Znak studia na końcu zakładki Plan.
 - Zegar i ikony na górnym pasku są białe także wtedy, gdy telefon jest w jasnym trybie. Wcześniej były czarne na czarnym tle.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
+- Aplikacja raz na dobę sama sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.
 
 ## 1.0.0 (2026-11-08)
 
