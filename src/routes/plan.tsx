@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppUpdateCard } from "@/components/app-update";
+import { StudioBadge } from "@/components/studio-badge";
 import { DayRow } from "@/components/day-row";
 import { PlanEditor } from "@/components/plan-editor";
 import { CalendarOptions } from "@/components/calendar-options";
@@ -197,6 +198,7 @@ function PlanPage() {
         )}
       </section>
       <AppUpdateCard polish />
+      <StudioBadge />
     </main>
   );
 }
