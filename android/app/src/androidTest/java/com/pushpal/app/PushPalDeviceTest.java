@@ -149,6 +149,8 @@ public class PushPalDeviceTest {
             reload();
         }
     }
+    /** The saved state with sorted keys: a restore keeps every value but may write the fields in another order. */
+    private static final String SAVED_STATE="(()=>{const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;return JSON.stringify(sorted(JSON.parse(localStorage.getItem('push-pal:state:v2'))));})()";
     @Test public void backupIsWrittenToTheChosenFileAndRestoresTheSameEntries() throws Exception {
         Context context=instrumentation.getTargetContext();
         Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
@@ -173,7 +175,7 @@ public class PushPalDeviceTest {
             click("Ułóż mój plan");waitFor("Zaczynam trening");
             js("(()=>{const s=JSON.parse(localStorage.getItem('push-pal:state:v2'));s.history=Array.from({length:300},(_,i)=>({id:'device-test-'+i,date:'2026-11-08',reps:40+i%9,target:40,seconds:900,tempo:0,difficulty:'right',completed:true,training:'pushups',sets:[{target:40,reps:40+i%9,seconds:60,restSeconds:60,mode:'manual',exercise:'pushup',weight:null}]}));localStorage.setItem('push-pal:state:v2',JSON.stringify(s));})()");
             reloadAndWaitFor("Zaczynam trening");
-            String before=js("localStorage.getItem('push-pal:state:v2')");
+            String before=js(SAVED_STATE);
             click("Plan");waitFor("Twoje dane");click("Eksportuj kopię JSON");
             waitFor("Kopia została zapisana");
             assertNotNull("System save dialog requested",saveIntent.get());
@@ -187,7 +189,7 @@ public class PushPalDeviceTest {
             assertEquals("Nothing left before the restore","null",js("localStorage.getItem('push-pal:state:v2')"));
             js("(()=>{const files=new DataTransfer();files.items.add(new File(["+JSONObject.quote(backup)+"],'push-pal.json',{type:'application/json'}));const input=document.querySelector('input[type=file]');input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
             waitFor("Przywrócenie zastąpi bieżący plan");click("Przywróć dane");waitFor("Kopia została przywrócona.");
-            assertEquals("Same entries after restore",before,js("localStorage.getItem('push-pal:state:v2')"));
+            assertTrue("Same entries after restore",before.equals(js(SAVED_STATE)));
         } finally {
             instrumentation.removeMonitor(saveDialog);
             chosen.delete();
