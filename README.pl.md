@@ -1,126 +1,162 @@
-# PUSH (Push-Pal)
+<div align="center">
 
-**Minimalist push-up counter using the phone's Hall sensor · Minimalistyczny licznik pompek korzystający z czujnika Halla w telefonie**
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="">
+
+# PUSH
+
+**Około 15 minut treningu dziennie: jednego dnia pompki, drugiego hantle.**
 
 [🇬🇧 English](README.md) · 🇵🇱 Polski
 
-[![License](https://img.shields.io/github/license/pi0trdotsys/Push-Pal)](LICENSE) [![CI](https://github.com/pi0trdotsys/Push-Pal/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Push-Pal/actions/workflows/ci.yml)
+[![CI](https://github.com/pi0trdotsys/Push-Pal/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Push-Pal/actions/workflows/ci.yml)
+[![Wydanie](https://img.shields.io/github/v/release/pi0trdotsys/Push-Pal)](https://github.com/pi0trdotsys/Push-Pal/releases/latest)
+![Android 7+](https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white)
+[![Licencja](https://img.shields.io/github/license/pi0trdotsys/Push-Pal)](LICENSE)
 
-Osobisty plan treningowy - aplikacja React + TypeScript, dostępna jako web oraz Android (Capacitor). Treningi działają offline; konto i model AI nie są wymagane.
+[**Pobierz**](https://github.com/pi0trdotsys/Push-Pal/releases/latest) · [Lista zmian](CHANGELOG.md) · [Zgłoś problem](https://github.com/pi0trdotsys/Push-Pal/issues)
+
+</div>
+
+PUSH to osobisty plan treningowy dla kogoś, kto chce się ruszać codziennie, ale bez siłowni. Mówi, co zrobić dzisiaj, prowadzi przez serie i przerwy, a gdy ostatnie treningi były łatwe, proponuje trochę większy cel. Wszystko działa bez internetu, bez konta i bez modelu AI. Aplikacja działa na Androidzie i w przeglądarce, po polsku.
 
 ## Zrzuty ekranu
 
-| Dziś | Sesja | Plan |
-| --- | --- | --- |
-| <img src="docs/screenshots/dzis-v2.jpg" width="230" alt="Ekran Dziś" /> | <img src="docs/screenshots/sesja.png" width="230" alt="Ekran sesji treningowej" /> | <img src="docs/screenshots/plan.png" width="230" alt="Ekran Plan" /> |
+| Dziś | Trening | Postępy | Plan |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/dzis-v2.jpg" width="180" alt="Dziś: 60 pompek w pięciu seriach i rytm tygodnia"> | <img src="docs/screenshots/sesja.png" width="180" alt="Trening: animowany schemat pompki, 8 z 12 powtórzeń"> | <img src="docs/screenshots/postepy.png" width="180" alt="Postępy: ostatnie 7 dni i propozycja nowego celu"> | <img src="docs/screenshots/plan.png" width="180" alt="Plan: cel pompek i eksport do kalendarza"> |
+
+Zrzuty pokazują przykładowe dane.
 
 ## Funkcje
 
-- Pompki co drugi dzień: 5 serii dopasowanych do zadeklarowanych możliwości; pomiędzy nimi hantle (barki, biceps, triceps, po 2 serie).
-- Opcjonalna aktywność w weekend (orbitrek, bieganie, wędrówka lub rower) z zapisem czasu.
-- Każde ćwiczenie ma własny animowany schemat SVG, pozycję Start/Koniec, instrukcję krok po kroku, liczbę powtórzeń i link do pełnej demonstracji. Animacje i opisy działają offline; uwzględniana jest preferencja ograniczenia animacji.
-- Tryb ręczny do wpisywania i korygowania powtórzeń oraz ciężaru hantla; opcjonalne automatyczne liczenie pompek w Androidzie (czujnik zbliżeniowy lub magnetometr z odpowiednim akcesorium magnetycznym).
-- Postęp zapisywany przy każdej zmianie i co 5 sekund aktywnej sesji; odzyskiwanie po awarii, idempotentny zapis sesji, eksport i import JSON.
-- Lokalna analiza ostatnich 7 dni i historii serii; po trzech porównywalnych sesjach propozycja małej zmiany celu, zawsze wymagająca akceptacji.
-- Natywny widget Android (zmiana rozmiaru, responsywne układy na Androidzie 12+).
-- Eksport do kalendarza: systemowy edytor wydarzenia w Androidzie, plik `.ics` w webie, eksport 30 dni `.ics`.
-- Aktualizacje z wnętrza aplikacji na Androidzie: aplikacja znajduje nową wersję w wydaniach tego repozytorium na GitHubie, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Nie przerywa treningu.
+- **Pompki co drugi dzień**: 5 serii dopasowanych do Twoich możliwości. W dni pomiędzy: hantle na barki, biceps i triceps, po 2 serie.
+- **Aktywność w weekend, jeśli chcesz**: orbitrek, bieganie, wędrówka albo rower, z zapisem czasu.
+- **Instrukcja do każdego ćwiczenia**: animowany schemat, pozycja na początku i na końcu, technika krok po kroku, liczba powtórzeń i link do pełnej demonstracji.
+- **Powtórzenia liczysz Ty albo telefon**: wpisujesz i poprawiasz je ręcznie, a na Androidzie pompki może liczyć czujnik zbliżeniowy albo magnetometr.
+- **Nic nie ginie**: postęp zapisuje się przy każdej zmianie i co 5 sekund treningu, więc po awarii wracasz do ćwiczeń. Kopię danych w JSON wyeksportujesz i zaimportujesz, kiedy chcesz.
+- **Cel rośnie razem z Tobą**: po trzech porównywalnych treningach aplikacja proponuje małą zmianę. Bez Twojej zgody nic się nie zmienia.
+- **Widżet na ekranie głównym Androida**: dzisiejszy trening, cel i czas, w dowolnym rozmiarze.
+- **Eksport do kalendarza**: dzisiejszy trening w kalendarzu telefonu albo najbliższe 30 dni w pliku `.ics`.
+- **Aktualizacje z wnętrza aplikacji na Androidzie**: aplikacja znajduje nową wersję, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Nigdy nie przerywa treningu.
 
-## Stos technologiczny
+## Jak zacząć
 
-- React 19, TypeScript, TanStack Start / Router, Tailwind CSS 4, Vite
-- Zod (walidacja stanu)
-- Capacitor 8 z natywną powłoką Android (Java), JDK 21, compileSdk 36
-- Testy: `tests/training.test.mjs` (`npm test`)
+### Instalacja
 
-## Uruchomienie
+1. Na telefonie z Androidem 7.0 lub nowszym pobierz plik `.apk` z [najnowszego wydania](https://github.com/pi0trdotsys/Push-Pal/releases/latest).
+2. Otwórz go i zezwól na instalację z tego źródła, gdy Android o to zapyta.
+3. Na liście aplikacji szukaj nazwy **Push Pal**.
 
-```powershell
+### Aktualizacja
+
+Aplikacja bierze nowe wersje z [wydań](https://github.com/pi0trdotsys/Push-Pal/releases) tego repozytorium. Sprawdza je po otwarciu, najwyżej co 6 godzin. Przed instalacją upewnia się, że plik jest dokładnie tym, który tu opublikowano, jest nowszy i ma podpis tym samym kluczem. Twoje dane zostają. Możesz też sprawdzić ręcznie i przeczytać historię zmian w sekcji **Aktualizacje** na końcu zakładki Plan.
+
+Wersja 1.0.0 jeszcze tego nie potrafi: następną wersję pobierz sam ze strony wydań.
+
+### Budowanie ze źródeł
+
+```bash
 npm ci
-npm run dev:mobile
-npm test
-npm run typecheck
-npm run lint
-npm run build:mobile
-npm run build
+npm run dev:mobile       # aplikacja w przeglądarce, taka jak na telefonie
+npm run build:mobile     # statyczny build na telefon, w dist-mobile/
+npm run dev              # wersja web, renderowana na serwerze
+npm run build            # produkcyjny build wersji web
 ```
 
-`npm run dev` uruchamia wariant web SSR. Statyczny build mobilny trafia do `dist-mobile/`. Do Androida potrzebne są JDK 21 i Android SDK (compileSdk 36):
+Do Androida potrzebne są też JDK 21 i Android SDK (compileSdk 36):
 
-```powershell
-npm run android
+```bash
+npm run android          # build mobilny i synchronizacja Capacitora
 cd android
-.\gradlew.bat assembleDebug
+./gradlew assembleDebug  # w Windows: .\gradlew.bat assembleDebug
 ```
 
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`. Gotowy plik APK jest w [Releases](https://github.com/pi0trdotsys/Push-Pal/releases/latest).
-
-Przed wydaniem na telefon należy sprawdzić: oba czujniki (w tym brak czujnika), przejście do tła i ubicie procesu, wznowienie, mały/szeroki/wysoki widget, zmianę daty, start z widgetu, edytor kalendarza i import ICS. Testy JavaScript nie zastępują tych testów urządzenia.
-
-## Status projektu
-
-Aktywny
-
-## Licencja
-
-MIT - zob. [LICENSE](LICENSE)
-
----
+Plik APK pojawi się w `android/app/build/outputs/apk/debug/app-debug.apk`. Wszystkie te kroki naraz robi `npm run android:apk`. Jeśli ma użyć innego JDK niż systemowy, dopisz `java.home=` w `android/local.properties`.
 
 ## Codzienny rytm
 
-- Pompki co drugi dzień: 5 serii dopasowanych do zadeklarowanych możliwości.
-- Pomiędzy pompkami hantle: barki, biceps i triceps, po 2 serie.
-- Domyślnie 10 powtórzeń w serii z hantlami, regulowane w zakresie 6–15.
-- Rozgrzewka 2 min, kontrolowane powtórzenia, przerwy dopasowane do budżetu około 15 min, wyciszenie 1 min. To szacunek czasu, a nie limit sesji.
-- Dzień wolny można ustawić ręcznie w Planie; brak kar i nadrabiania zaległości.
-- W weekend opcjonalny orbitrek, bieganie, wędrówka lub rower z zapisem czasu.
+- Pompki co drugi dzień, 5 serii. Pomiędzy nimi hantle: barki, biceps i triceps, po 2 serie.
+- Domyślnie 10 powtórzeń w serii z hantlami, do ustawienia od 6 do 15.
+- 2 minuty rozgrzewki, kontrolowane powtórzenia, przerwy dopasowane do około 15 minut i minuta wyciszenia. To szacunek czasu, a nie limit.
+- Dzień wolny ustawisz ręcznie w Planie. Nie ma kar ani nadrabiania zaległości.
+- W weekend opcjonalny orbitrek, bieganie, wędrówka albo rower z zapisem czasu.
 
-## Sesja i dane
+## Trening i dane
 
-Każde ćwiczenie ma własny schemat animowany SVG, pozycję Start/Koniec, instrukcję krok po kroku, liczbę powtórzeń oraz link do pełnej demonstracji. Animacje i opisy są zapisane w aplikacji i działają offline; zewnętrzne materiały wymagają internetu. Uwzględniamy preferencję ograniczenia animacji.
+**Ćwiczenia.** Animacje i opisy są w aplikacji i działają bez internetu; potrzebują go tylko zewnętrzne demonstracje. Aplikacja respektuje systemowe ograniczenie animacji.
 
-W trybie ręcznym wpisujesz lub korygujesz wykonane powtórzenia i ciężar jednego hantla. W prostowaniu ramion oburącz używasz jednego hantla. Automatyczne liczenie pompek jest opcją w Androidzie: czujnik zbliżeniowy albo magnetometr z odpowiednim akcesorium magnetycznym. Próg ma skalę umowną, nie jest pomiarem milimetrów. Test czujnika uruchamiasz w Planie. W przeglądarce nie ma symulacji zaliczającej fikcyjne pompki.
+**Liczenie.** Ręcznie wpisujesz lub poprawiasz powtórzenia i ciężar jednego hantla; w prostowaniu ramion oburącz używasz jednego hantla. Automatyczne liczenie to opcja na Androidzie i tylko dla pompek: z czujnikiem zbliżeniowym albo z magnetometrem i odpowiednim akcesorium magnetycznym. Próg ma własną skalę, to nie są milimetry. Czujnik sprawdzisz w Planie. Przeglądarka nigdy nie udaje pompek, których nie zrobiłeś.
 
-Postęp zapisujemy przy każdej zmianie i co 5 sekund aktywnej sesji. Po wyjściu do tła lub ponownym otwarciu trening jest w pauzie. Awaryjny restart odzyskuje czas do ostatniego punktu zapisu. Serie wymagają jawnego zatwierdzenia. Wcześniejsze zakończenie zachowuje częściowy wynik. Zapis sesji jest idempotentny po identyfikatorze.
+**Zapis.** Po wyjściu z aplikacji i po ponownym otwarciu trening jest wstrzymany. Po awarii odzyskujesz czas do ostatniego zapisu. Każdą serię trzeba zatwierdzić. Wcześniejsze zakończenie zachowuje to, co zrobiłeś, a ten sam trening nigdy nie zapisuje się dwa razy.
 
-Stan `push-pal:state:v2` jest walidowany przez Zod. Import v1 zachowuje historię; stary zapis pozostaje dostępny. Historia nie ma limitu 60 sesji. Eksport i import JSON są w Planie. Na Androidzie eksport otwiera systemowe okno zapisu, więc plik zostaje w wybranym miejscu także po odinstalowaniu aplikacji; w przeglądarce to zwykłe pobranie. Import zastępuje dane dopiero po potwierdzeniu w aplikacji. Uszkodzony rekord jest kopiowany pod klucz `push-pal:recovery:<timestamp>`, jeżeli zapis jest dostępny. Brak dostępu do pamięci pokazuje ostrzeżenie.
+**Kopia danych.** Eksport i import są w Planie. Na Androidzie eksport otwiera systemowe okno zapisu, więc plik zostaje tam, gdzie go zapiszesz, także po odinstalowaniu aplikacji; w przeglądarce to zwykłe pobranie. Import zastępuje dane dopiero po Twoim potwierdzeniu. Historia nie ma limitu 60 treningów, a pliki w formacie wersji 1 zachowują historię.
+
+**Uszkodzone dane.** Zapisany stan (`push-pal:state:v2`) sprawdza Zod. Uszkodzony rekord jest kopiowany do `push-pal:recovery:<timestamp>`, jeśli da się zapisać, stary rekord wersji 1 pozostaje dostępny, a przy braku dostępu do pamięci aplikacja pokazuje ostrzeżenie.
 
 ## Postępy
 
-Analiza lokalna rozdziela pompki, hantle i aktywności dodatkowe. Pokazuje dane z ostatnich 7 dni oraz historię serii. Po trzech porównywalnych sesjach proponuje małą zmianę celu, wymagającą akceptacji. Zapisane sesje i ręcznie zmienione dni nie są przepisywane. Kolejna propozycja wymaga wyników dla aktualnego celu. Nie generujemy obserwacji o tempie ani technice bez danych pomiarowych.
+Pompki, hantle i inne aktywności są liczone osobno: za ostatnie 7 dni i jako historia serii. Po trzech porównywalnych treningach aplikacja proponuje małą zmianę celu, którą trzeba zaakceptować. Kolejna propozycja wymaga wyników dla obecnego celu. Zapisane treningi i dni zmienione ręcznie nigdy nie są przepisywane. Aplikacja nie ocenia tempa ani techniki, bo ich nie mierzy.
 
-## Widget Android
+## Widżet na Androidzie
 
-Natywny `TrainingWidgetProvider` obsługuje zmianę rozmiaru w obu kierunkach. Na Androidzie 12+ udostępnia zestaw responsywnych układów; starsze wersje korzystają z rozmiarów podanych przez launcher. Minimalny obszar: 100 × 80 dp. Wyświetla rodzaj treningu, cel, czas, opcję startu/wznowienia i - na dużym obszarze - tygodniową sumę. Kliknięcie prowadzi do przygotowania treningu, nie uruchamia samodzielnie licznika.
+Widżet pokazuje rodzaj treningu, cel, czas oraz przycisk startu lub wznowienia, a gdy jest duży, także sumę z tygodnia. Najmniejszy rozmiar to 100 × 80 dp. Na Androidzie 12 i nowszych przełącza się między gotowymi układami, starsze wersje używają rozmiaru podanego przez ekran główny. Dotknięcie otwiera przygotowanie do treningu i samo nie uruchamia licznika.
 
-Dane są przekazywane do SharedPreferences przez `TrainingWidgetPlugin`. Widget odczytuje je także przy zamkniętej aplikacji. Odświeża się po zapisach, na żądanie systemu co około 30 min oraz po zmianie daty/czasu/strefy. System może opóźnić odświeżenie. Po końcu zapisanego okna widget wylicza kolejne dni na podstawie początku rytmu i celów.
+Działa przy zamkniętej aplikacji: aplikacja zostawia dane w SharedPreferences (`TrainingWidgetPlugin`), a czyta je `TrainingWidgetProvider`. Odświeża się po każdym zapisie, mniej więcej co 30 minut oraz po zmianie daty, godziny lub strefy czasowej. Android może to opóźnić. Gdy zapisany plan się skończy, widżet sam wylicza kolejne dni z początku rytmu i Twoich celów.
 
 ## Kalendarz telefonu
 
-Plan → Kalendarz: wybierz lokalną godzinę treningu.
+Godzinę treningu wybierasz w Planie, w części **Kalendarz w telefonie**.
 
-- Android: „Dodaj dzisiejszy trening” otwiera systemowy edytor wydarzenia. Użytkownik sprawdza termin, przypomnienie i zapisuje wydarzenie. Aplikacja nie żąda dostępu do odczytu ani zapisu kalendarza.
-- Web: pobranie wydarzenia w formacie `.ics`.
-- Eksport 30 dni `.ics` zawiera daty, rodzaje ćwiczeń, serie, powtórzenia i przerwy; pomija ręcznie ustawione dni wolne. Android otwiera arkusz udostępniania.
-- Opcjonalne przypomnienie 15 min wcześniej jest zapisane w eksporcie ICS. W natywnym edytorze należy sprawdzić jego ustawienie.
-- To eksport, a nie synchronizacja. Późniejsze zmiany planu nie zmieniają istniejących wydarzeń. Godziny ICS są lokalne w kalendarzu importującym.
+- **Android**: dodanie dzisiejszego treningu otwiera systemowy edytor wydarzenia, w którym sprawdzasz godzinę i przypomnienie i zapisujesz. Aplikacja nie prosi o dostęp do kalendarza.
+- **Przeglądarka**: wydarzenie pobiera się jako plik `.ics`.
+- **30 dni**: plik `.ics` z datami, ćwiczeniami, seriami, powtórzeniami i przerwami, bez dni wolnych ustawionych ręcznie. Android otwiera menu udostępniania.
+- **Przypomnienie**: 15 minut wcześniej, jeśli chcesz. Jest zapisane w pliku `.ics`; w edytorze systemowym sprawdź je sam.
 
-## Źródła opisów techniki
+To eksport, a nie synchronizacja: późniejsze zmiany planu nie zmieniają istniejących wydarzeń. Godziny w pliku są lokalne dla kalendarza, który go importuje.
 
-Własne opisy i schematy opracowano z odniesieniem do:
+## Źródła opisów ćwiczeń
+
+Opisy i schematy są własne. Powstały z odniesieniem do:
 
 - [ACE - Lateral Raise](https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/)
 - [Catalyst Athletics - Hammer Curl](https://www.catalystathletics.com/exercise/841/Hammer-Curl/)
 - [ACE - Triceps Extension](https://www.acefitness.org/resources/everyone/exercise-library/74/triceps-extension/)
 - [ACE - Push-up](https://www.acefitness.org/resources/everyone/exercise-library/41/push-up/)
 
-Schematy są uproszczone; pełne demonstracje są podlinkowane przy ćwiczeniach.
+Schematy są uproszczone. Pełne demonstracje są podlinkowane przy ćwiczeniach.
 
-## Lovable
+## Prywatność
 
-Projekt pozostaje zgodny z dotychczasowym podziałem: wspólne trasy i logika, web SSR oraz statyczna powłoka Androida. Nie przepisuj opublikowanej historii Git projektu połączonego z Lovable (patrz AGENTS.md).
+Treningi zostają na Twoim urządzeniu. Nie ma konta ani naszego serwera. Aplikacja łączy się z internetem tylko z:
 
-## Weryfikacja na telefonie
+- **Google Fonts**, po krój pisma,
+- **GitHubem**, na Androidzie, po publiczną listę wydań i nową wersję,
+- **demonstracjami ćwiczeń**, gdy dotkniesz linku.
 
-Aplikacja została zbudowana, zainstalowana i sprawdzona na Xiaomi z Androidem 16. Testy urządzenia przechodzą; naprawiono wykryty w nich błąd dat kalendarza. [Szczegółowy raport i zakres testów](docs/testing/android-device-2026-11-08.md). Opcjonalne `java.home=` w `android/local.properties` wskazuje JDK dla `npm run android:apk`, bez zmieniania globalnych ustawień Javy.
+## Technologie
+
+- React 19, TypeScript, TanStack Start i Router, Tailwind CSS 4, Vite
+- Zod do sprawdzania zapisanych danych
+- Capacitor 8 z natywną częścią Androida w Javie, JDK 21, compileSdk 36
+
+## Dla deweloperów
+
+```bash
+npm test                 # logika treningu, tests/training.test.mjs
+npm run typecheck
+npm run lint
+```
+
+Ekrany i logika w `src/` są wspólne. Wersja web renderuje się na serwerze, a telefon dostaje statyczny build, który zaczyna się w `src/mobile-main.tsx`.
+
+Przed wydaniem sprawdź na telefonie: oba czujniki i telefon bez nich, wyjście z aplikacji i jej ubicie, wznowienie, mały, szeroki i wysoki widżet, zmianę daty, start z widżetu, edytor kalendarza i import pliku `.ics`. Testy JavaScript tego nie zastępują.
+
+Projekt jest połączony z [Lovable](https://lovable.dev): nie przepisuj opublikowanej historii Gita (zobacz [AGENTS.md](AGENTS.md)).
+
+## Status projektu
+
+Aktywny. Zbudowany, zainstalowany i sprawdzony na telefonie Xiaomi z Androidem 16; testy znalazły błąd dat w kalendarzu, który jest naprawiony. W [raporcie](docs/testing/android-device-2026-11-08.md) jest lista tego, co sprawdzono.
+
+## Licencja
+
+MIT, zobacz [LICENSE](LICENSE).
