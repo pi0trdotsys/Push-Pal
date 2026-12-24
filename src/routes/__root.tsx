@@ -15,24 +15,25 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppUpdateDialog } from "../components/app-update";
 import { BottomNav } from "../components/bottom-nav";
 import { useUpdateBusy } from "../lib/app-update";
+import { SERVER_LANGUAGE } from "../lib/i18n/language";
+import { useLanguage } from "../lib/i18n/useLanguage";
 import { refreshCalendar, useAppState } from "../lib/session-store";
 import { consumeWidgetLaunch } from "../lib/widget-bridge";
 
 function NotFoundComponent() {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("error.notFound")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("error.notFoundText")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            {t("error.home")}
           </Link>
         </div>
       </div>
@@ -43,6 +44,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const { t } = useLanguage();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -50,12 +52,8 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("error.title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("error.text")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -64,13 +62,13 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {t("error.retry")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {t("error.home")}
           </a>
         </div>
       </div>
@@ -115,9 +113,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; mobi
 
 function RootShell({ children }: { children: ReactNode }) {
   const mobile = useRouter().options.context?.mobile;
+  const { lang } = useLanguage();
+  // On the phone the <html> element comes from mobile/index.html.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   if (mobile) return <>{children}</>;
   return (
-    <html lang="pl">
+    <html lang={SERVER_LANGUAGE}>
       <head>
         <HeadContent />
       </head>
@@ -133,6 +136,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const app = useAppState();
+  const { lang, t } = useLanguage();
   const training = useRouterState({ select: (s) => s.location.pathname === "/session" });
   useUpdateBusy(training);
   useEffect(() => {
@@ -145,8 +149,9 @@ function RootComponent() {
     window.addEventListener("push-widget-start", launch);
     return () => window.removeEventListener("push-widget-start", launch);
   }, [router]);
+  // Also passes the language to the widget.
+  useEffect(refreshCalendar, [lang]);
   useEffect(() => {
-    refreshCalendar();
     const id = window.setInterval(refreshCalendar, 30000);
     window.addEventListener("focus", refreshCalendar);
     document.addEventListener("visibilitychange", refreshCalendar);
@@ -163,8 +168,7 @@ function RootComponent() {
         <div className="w-full max-w-[480px] min-h-dvh bg-background text-foreground font-sans flex flex-col">
           {app.storageError && (
             <p role="alert" className="notice m-4">
-              Nie udało się odczytać lub zapisać danych. Wyeksportuj kopię w zakładce Plan. Nie
-              zamykaj aplikacji przed zabezpieczeniem wyników.
+              {t("data.storageError")}
             </p>
           )}
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
@@ -172,7 +176,7 @@ function RootComponent() {
 
           <BottomNav />
           {/* Never by itself over a workout in progress. */}
-          <AppUpdateDialog polish quiet={training} />
+          <AppUpdateDialog polish={lang === "pl"} quiet={training} />
         </div>
       </div>
     </QueryClientProvider>

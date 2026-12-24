@@ -1,40 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import vm from "node:vm";
-import ts from "typescript";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-function load(name, overrides = {}) {
-  const exports = {};
-  const js = ts.transpileModule(
-    fs.readFileSync(new URL("../src/lib/" + name + ".ts", import.meta.url), "utf8"),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
-  ).outputText;
-  vm.runInNewContext(
-    js,
-    {
-      exports,
-      require: (id) =>
-        id in overrides
-          ? overrides[id]
-          : id.startsWith("./")
-            ? load(id.slice(2), overrides)
-            : require(id),
-      Date,
-      Math,
-      JSON,
-      crypto,
-      structuredClone,
-      TextEncoder,
-      Set,
-      window: overrides.window,
-      ...overrides.globals,
-    },
-    { filename: name + ".ts" },
-  );
-  return exports;
-}
+import { load } from "./load.mjs";
 const plan = load("plan-30"),
   machine = load("session-machine"),
   analysis = load("training-analysis");
@@ -194,7 +160,7 @@ test("recovery freezes at persisted checkpoint, not time spent with app closed",
 const calendar = load("calendar");
 test("calendar includes alternating workouts, exact dates, local times and optional alarms", () => {
   const days = plan.generatePlan("2026-11-08", "base", 40);
-  const text = calendar.buildCalendar(days, "18:30", true, new Date("2026-11-08T12:00:00Z"));
+  const text = calendar.buildCalendar("pl", days, "18:30", true, new Date("2026-11-08T12:00:00Z"));
   const unfolded = text.replace(/\r\n /g, "");
   assert.equal((text.match(/BEGIN:VEVENT/g) || []).length, 30);
   assert.equal((text.match(/BEGIN:VALARM/g) || []).length, 30);
@@ -207,10 +173,10 @@ test("calendar includes alternating workouts, exact dates, local times and optio
 test("calendar omits rest days, validates time and exports no unwanted reminders", () => {
   const days = plan.generatePlan("2026-11-08", "base", 40);
   days[0].sets = [];
-  const text = calendar.buildCalendar(days, "07:00");
+  const text = calendar.buildCalendar("pl", days, "07:00");
   assert.equal((text.match(/BEGIN:VEVENT/g) || []).length, 29);
   assert.ok(!text.includes("VALARM"));
-  assert.throws(() => calendar.buildCalendar(days, "25:00"));
+  assert.throws(() => calendar.buildCalendar("pl", days, "25:00"));
 });
 test("a recommendation cannot be applied repeatedly against the same old results", () => {
   const h = Array.from({ length: 3 }, () => ({

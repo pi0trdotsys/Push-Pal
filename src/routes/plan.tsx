@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppUpdateCard } from "@/components/app-update";
 import { StudioBadge } from "@/components/studio-badge";
+import { LanguageSwitch } from "@/components/language-switch";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { DayRow } from "@/components/day-row";
 import { PlanEditor } from "@/components/plan-editor";
 import { CalendarOptions } from "@/components/calendar-options";
@@ -19,33 +22,34 @@ import {
 } from "@/lib/session-store";
 export const Route = createFileRoute("/plan")({ component: PlanPage });
 function PlanPage() {
+  const { lang, t } = useLanguage();
   const app = useAppState(),
     [openDay, setOpenDay] = useState<number | null>(null),
-    [message, setMessage] = useState(""),
+    [message, setMessage] = useState<MessageKey | null>(null),
     [importRaw, setImportRaw] = useState<string | null>(null);
   const source = useNativeRepSensorSource(app.sensorKind),
     test = useRepSensor({ kind: app.sensorKind, threshold: app.threshold, source });
   async function saveBackup() {
-    setMessage("");
+    setMessage(null);
     try {
       const result = await saveBackupFile(`push-pal-${app.today}.json`, exportBackup());
-      if (result === "saved") setMessage("Kopia została zapisana w wybranym miejscu.");
+      if (result === "saved") setMessage("data.saved");
     } catch {
-      setMessage("Nie udało się zapisać kopii. Spróbuj wybrać inne miejsce.");
+      setMessage("data.saveFailed");
     }
   }
   return (
     <main className="page space-y-8">
       <header>
-        <p className="eyebrow text-accent">PUSH / Twój rytm</p>
-        <h1 className="text-3xl font-bold mt-3">Plan i ustawienia</h1>
+        <p className="eyebrow text-accent">{t("plan.eyebrow")}</p>
+        <h1 className="text-3xl font-bold mt-3">{t("plan.title")}</h1>
       </header>
       <PlanEditor variant={app.variant} volume={app.volume} onChange={regeneratePlan} />
       <CalendarOptions />
       <section className="panel space-y-4">
-        <h2 className="text-xl font-semibold">Cel treningu z hantlami</h2>
+        <h2 className="text-xl font-semibold">{t("plan.dumbbellGoal")}</h2>
         <label className="block text-sm">
-          Powtórzenia w każdej z 6 serii: <strong>{app.dumbbellReps}</strong>
+          {t("plan.dumbbellReps")} <strong>{app.dumbbellReps}</strong>
           <input
             className="w-full mt-4 accent-[var(--accent)]"
             type="range"
@@ -55,17 +59,11 @@ function PlanPage() {
             onChange={(e) => regenerateDumbbells(Number(e.target.value))}
           />
         </label>
-        <p className="text-xs text-muted-foreground">
-          Barki, biceps i triceps: po 2 serie. Ciężar wpiszesz osobno podczas ćwiczenia.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("plan.dumbbellNote")}</p>
       </section>
       <section className="panel space-y-5">
-        <h2 className="text-xl font-semibold">Liczenie pompek</h2>
-        <p className="text-sm text-muted-foreground">
-          Tryb ręczny działa zawsze. Automatyczne liczenie przetestuj w pozycji, w której ćwiczysz:
-          wykonaj 3 próbne ruchy i porównaj wynik. Czujnik zbliżeniowy nie wymaga magnesu;
-          magnetometr wymaga odpowiedniego akcesorium.
-        </p>
+        <h2 className="text-xl font-semibold">{t("plan.counting")}</h2>
+        <p className="text-sm text-muted-foreground">{t("plan.countingText")}</p>
         <div className="grid grid-cols-2 gap-2">
           {(["proximity", "hall"] as SensorKind[]).map((k) => (
             <button
@@ -76,12 +74,12 @@ function PlanPage() {
                 setSensorKind(k);
               }}
             >
-              {k === "hall" ? "Magnetometr" : "Zbliżeniowy"}
+              {t(k === "hall" ? "plan.sensorHall" : "plan.sensorProximity")}
             </button>
           ))}
         </div>
         <label className="block text-sm">
-          Próg sygnału: {app.threshold}
+          {t("plan.threshold", { value: app.threshold })}
           <input
             type="range"
             min="3"
@@ -91,40 +89,35 @@ function PlanPage() {
             className="w-full accent-[var(--accent)] mt-4"
           />
         </label>
-        <p className="text-xs text-muted-foreground">
-          Skala umowna, nie pomiar odległości w milimetrach.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("plan.thresholdNote")}</p>
         {source ? (
           <>
             <button
               className="secondary-button w-full"
               onClick={() => (test.status === "running" ? test.pause() : test.start())}
             >
-              {test.status === "running" ? "Zatrzymaj test" : "Uruchom test czujnika"}
+              {t(test.status === "running" ? "plan.testStop" : "plan.testStart")}
             </button>
             <p aria-live="polite">
-              Wykryte: <strong>{test.reps}</strong> · Sygnał: {test.distance.toFixed(1)}
+              {t("plan.testDetected")} <strong>{test.reps}</strong> ·{" "}
+              {t("plan.testSignal", { value: test.distance.toFixed(1) })}
             </p>
             <button className="text-sm text-muted-foreground" onClick={test.reset}>
-              Wyzeruj test
+              {t("plan.testReset")}
             </button>
           </>
         ) : (
-          <p className="notice">
-            Test czujnika jest dostępny w aplikacji Android. Tutaj używaj liczenia ręcznego.
-          </p>
+          <p className="notice">{t("plan.testBrowser")}</p>
         )}
         {test.error && (
           <p role="alert" className="notice">
-            {test.error}
+            {t(test.error)}
           </p>
         )}
       </section>
       <section>
-        <h2 className="text-xl font-semibold mb-3">Najbliższe 30 dni</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          Plan przesuwa się wraz z kalendarzem. Dotknij dnia, aby zmienić serie.
-        </p>
+        <h2 className="text-xl font-semibold mb-3">{t("plan.days")}</h2>
+        <p className="text-sm text-muted-foreground mb-4">{t("plan.daysText")}</p>
         <ul>
           {app.plan.map((d) => (
             <DayRow
@@ -138,16 +131,19 @@ function PlanPage() {
         </ul>
       </section>
       <section className="panel space-y-4">
-        <h2 className="text-xl font-semibold">Twoje dane</h2>
-        <p className="text-sm text-muted-foreground">
-          Historia pozostaje na tym urządzeniu. Zapisz kopię, zanim usuniesz aplikację lub dane
-          przeglądarki.
-        </p>
+        <h2 id="language" className="text-xl font-semibold">
+          {t("language.title")}
+        </h2>
+        <LanguageSwitch labelledBy="language" />
+      </section>
+      <section className="panel space-y-4">
+        <h2 className="text-xl font-semibold">{t("data.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("data.text")}</p>
         <button className="secondary-button w-full" onClick={() => void saveBackup()}>
-          Eksportuj kopię JSON
+          {t("data.export")}
         </button>
         <label className="secondary-button cursor-pointer">
-          Wybierz kopię do przywrócenia
+          {t("data.choose")}
           <input
             className="sr-only"
             type="file"
@@ -156,14 +152,14 @@ function PlanPage() {
               const file = e.target.files?.[0];
               if (!file) return;
               if (file.size > 5_000_000) {
-                setMessage("Plik jest za duży (maks. 5 MB).");
+                setMessage("data.tooLarge");
                 return;
               }
               try {
                 setImportRaw(await file.text());
-                setMessage("");
+                setMessage(null);
               } catch {
-                setMessage("Nie udało się odczytać pliku.");
+                setMessage("data.readFailed");
               }
               e.target.value = "";
             }}
@@ -171,33 +167,33 @@ function PlanPage() {
         </label>
         {importRaw !== null && (
           <div className="notice space-y-3">
-            <p>Przywrócenie zastąpi bieżący plan i historię danymi z kopii.</p>
+            <p>{t("data.confirm")}</p>
             <button
               className="secondary-button"
               onClick={() => {
                 try {
                   restoreBackup(importRaw);
-                  setMessage("Kopia została przywrócona.");
+                  setMessage("data.restored");
                   setImportRaw(null);
                 } catch {
-                  setMessage("Nieprawidłowa kopia. Obecne dane pozostają bez zmian.");
+                  setMessage("data.invalid");
                 }
               }}
             >
-              Przywróć dane
+              {t("data.restore")}
             </button>
             <button className="secondary-button ml-2" onClick={() => setImportRaw(null)}>
-              Anuluj
+              {t("data.cancel")}
             </button>
           </div>
         )}
         {message && (
           <p role="status" className="text-sm">
-            {message}
+            {t(message)}
           </p>
         )}
       </section>
-      <AppUpdateCard polish />
+      <AppUpdateCard polish={lang === "pl"} />
       <StudioBadge />
     </main>
   );

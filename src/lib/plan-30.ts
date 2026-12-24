@@ -1,3 +1,4 @@
+import { translate, type Language } from "./i18n/language";
 export type PlanVariant = "base" | "hypertrophy" | "max";
 export type ExerciseId = "pushup" | "lateral-raise" | "hammer-curl" | "triceps-extension";
 export type TrainingKind = "pushups" | "dumbbells";
@@ -15,9 +16,6 @@ export const DEFAULT_VOLUME = 40;
 export const PLAN_LENGTH = 30;
 export const WARMUP_SECONDS = 120;
 export const COOLDOWN_SECONDS = 60;
-export const PLAN_VARIANTS = [
-  { id: "base", name: "Regularność", hint: "Co drugi dzień · około 15 minut", sets: 5, rest: 150 },
-] as const;
 export function toIso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -29,8 +27,9 @@ export function addDays(iso: string, offset: number): string {
 export function calendarDays(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86400000);
 }
-export function weekdayLabel(iso: string): string {
-  return ["ndz", "pon", "wt", "śr", "czw", "pt", "sob"][new Date(`${iso}T12:00:00`).getDay()] ?? "";
+export function weekdayLabel(lang: Language, iso: string): string {
+  const names = translate(lang, "date.weekdays").split(" ");
+  return names[new Date(`${iso}T12:00:00`).getDay()] ?? "";
 }
 export const dayVolume = (d: DayPlan): number => d.sets.reduce((a, b) => a + b, 0);
 export const isRestDay = (d: DayPlan): boolean => !d.sets.length;

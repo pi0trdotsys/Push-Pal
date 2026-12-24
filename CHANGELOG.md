@@ -11,6 +11,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Nowy ekran startowy: pierścień się zapełnia, a kropka robi dwie pompki. Na dole jest logo NullPointer Studio (Android 12 i nowsze).
 - Znak studia na końcu zakładki Plan.
 - Zegar i ikony na górnym pasku są białe także wtedy, gdy telefon jest w jasnym trybie. Wcześniej były czarne na czarnym tle.
+- Aplikacja jest po polsku i po angielsku: ekrany, opisy ćwiczeń, widżet i eksport do kalendarza. Domyślnie mówi językiem telefonu, a zmienisz to na końcu zakładki Plan. Twój plan i historia zostają bez zmian.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
 - Aplikacja raz na dobę sama sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.
 

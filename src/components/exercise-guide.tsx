@@ -1,6 +1,13 @@
 import { useEffect, useId, useState } from "react";
-import { EXERCISES } from "@/lib/exercises";
+import { exerciseInfo } from "@/lib/exercises";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { ExerciseId } from "@/lib/plan-30";
+const VIEWS = {
+  pushup: "guide.viewPushup",
+  "lateral-raise": "guide.viewRaise",
+  "hammer-curl": "guide.viewCurl",
+  "triceps-extension": "guide.viewTriceps",
+} as const satisfies Record<ExerciseId, string>;
 /** Original vector diagrams: all movement and instructions stay available offline. */
 export function ExerciseGuide({
   exercise,
@@ -13,7 +20,8 @@ export function ExerciseGuide({
   sets?: number;
   compact?: boolean;
 }) {
-  const e = EXERCISES[exercise],
+  const { lang, t: text, n } = useLanguage();
+  const e = exerciseInfo(lang, exercise),
     id = useId(),
     [playing, setPlaying] = useState(false),
     [position, setPosition] = useState(0);
@@ -87,13 +95,13 @@ export function ExerciseGuide({
         <p className="eyebrow text-accent">{e.muscles}</p>
         <h2 className="text-xl font-bold mt-2">{e.name}</h2>
         <p className="text-sm text-muted-foreground mt-2">
-          {sets} {sets === 1 ? "seria" : "serie"} × {reps} powtórzeń
+          {n("guide.volume", sets, { reps: n("progress.reps", reps) })}
           {!compact && ` · ${e.equipment}`}
         </p>
       </div>
       <div className="exercise-stage">
         <svg viewBox="0 0 300 240" role="img" aria-labelledby={id}>
-          <title id={id}>{e.name}: schemat pozycji początkowej i końcowej</title>
+          <title id={id}>{text("guide.diagram", { exercise: e.name })}</title>
           <path d="M30 221 H270" stroke="#35483c" strokeWidth="1" />
           {exercise === "pushup" ? (
             <g
@@ -118,13 +126,7 @@ export function ExerciseGuide({
             </>
           )}
           <text x="150" y="237" fill="#9cad9f" fontSize="9" textAnchor="middle">
-            {exercise === "triceps-extension"
-              ? "Widok z boku · ramiona nieruchome"
-              : exercise === "hammer-curl"
-                ? "Widok z boku · obie ręce pracują równocześnie"
-                : exercise === "pushup"
-                  ? "Widok z boku · tułów w jednej linii"
-                  : "Widok z przodu · spokojny ruch"}
+            {text(VIEWS[exercise])}
           </text>
         </svg>
         <div className="flex flex-wrap gap-2 mt-3">
@@ -134,7 +136,7 @@ export function ExerciseGuide({
             aria-pressed={playing}
             onClick={() => setPlaying((p) => !p)}
           >
-            {playing ? "Zatrzymaj" : "Odtwórz"} animację
+            {text(playing ? "guide.stop" : "guide.play")}
           </button>
           <button
             type="button"
@@ -144,7 +146,7 @@ export function ExerciseGuide({
               setPosition(0);
             }}
           >
-            Start
+            {text("guide.start")}
           </button>
           <button
             type="button"
@@ -154,29 +156,26 @@ export function ExerciseGuide({
               setPosition(1);
             }}
           >
-            Koniec
+            {text("guide.end")}
           </button>
         </div>
       </div>
       <details open={!compact} className="space-y-4">
-        <summary className="text-sm text-accent cursor-pointer">Technika krok po kroku</summary>
+        <summary className="text-sm text-accent cursor-pointer">{text("guide.technique")}</summary>
         <ol className="space-y-3 text-sm list-decimal pl-5">
           {e.steps.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
         </ol>
         <p className="text-sm text-muted-foreground">{e.avoid}</p>
-        <p className="text-xs text-muted-foreground">
-          Schemat ruchu · unieś około 1 s, opuść około 2 s. Dobierz ciężar pozwalający zachować
-          technikę. Jeśli czujesz ból, przerwij.
-        </p>
+        <p className="text-xs text-muted-foreground">{text("guide.tempo")}</p>
         <a
           className="text-xs text-accent underline"
           href={e.source}
           target="_blank"
           rel="noreferrer"
         >
-          Pełna demonstracja: {e.sourceName}
+          {text("guide.demo", { source: e.sourceName })}
         </a>
       </details>
     </section>

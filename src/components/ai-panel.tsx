@@ -1,8 +1,10 @@
-import { EXERCISES } from "@/lib/exercises";
-import { ACTIVITY_NAMES } from "./weekend-card";
+import { exerciseName } from "@/lib/exercises";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+
 import { useAppState, regeneratePlan, regenerateDumbbells } from "@/lib/session-store";
 import { analyze, analyzeDumbbells } from "@/lib/training-analysis";
 export function AiPanel() {
+  const { lang, t, n } = useLanguage();
   const app = useAppState(),
     data = analyze(app.history, app.today, app.volume),
     arms = analyzeDumbbells(app.history, app.today, app.dumbbellReps);
@@ -10,55 +12,55 @@ export function AiPanel() {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3">
         <div className="panel">
-          <p className="eyebrow">Pompki / 7 dni</p>
+          <p className="eyebrow">{t("progress.week")}</p>
           <p className="text-4xl font-bold mt-3">
             {data.week.length}
-            <span className="text-sm text-muted-foreground"> sesji</span>
+            <span className="text-sm text-muted-foreground">
+              {" "}
+              {n("progress.sessions", data.week.length)}
+            </span>
           </p>
         </div>
         <div className="panel">
-          <p className="eyebrow">Liczba pompek</p>
+          <p className="eyebrow">{t("progress.pushupTotal")}</p>
           <p className="text-4xl font-bold mt-3">{data.total}</p>
         </div>
       </div>
       <section className="panel space-y-4">
-        <p className="eyebrow text-accent">Twój kolejny krok</p>
-        <p>{data.reason}</p>
+        <p className="eyebrow text-accent">{t("progress.nextStep")}</p>
+        <p>{t(data.reason)}</p>
         {data.suggested !== null && (
           <button
             className="primary-button"
             onClick={() => regeneratePlan("base", data.suggested!)}
           >
-            Zastosuj cel {data.suggested} pompek
+            {t("progress.applyPushups", { count: data.suggested })}
           </button>
         )}
-        <p className="text-xs text-muted-foreground">
-          Analiza działa lokalnie, na podstawie wyników i Twoich ocen. Ręcznie zmienione dni
-          pozostają bez zmian.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("progress.note")}</p>
       </section>
       <section className="panel space-y-4">
-        <p className="eyebrow text-accent">Hantle / ostatnie 7 dni</p>
+        <p className="eyebrow text-accent">{t("progress.dumbbellWeek")}</p>
         <p className="text-2xl font-bold">
-          {arms.sessions} sesji · {arms.total} powtórzeń
+          {arms.sessions} {n("progress.sessions", arms.sessions)} · {n("progress.reps", arms.total)}
         </p>
-        <p className="text-sm">{arms.reason}</p>
+        <p className="text-sm">{t(arms.reason)}</p>
         {arms.suggested !== null && (
           <button className="primary-button" onClick={() => regenerateDumbbells(arms.suggested!)}>
-            Zastosuj {arms.suggested} powtórzeń w serii
+            {t("progress.applyDumbbells", { count: arms.suggested })}
           </button>
         )}
       </section>
       <section>
-        <h3 className="text-xl font-bold mb-4">Historia treningów</h3>
+        <h3 className="text-xl font-bold mb-4">{t("progress.history")}</h3>
         {!app.history.length ? (
-          <p className="text-muted-foreground">Pierwszy trening rozpocznie Twoją historię.</p>
+          <p className="text-muted-foreground">{t("progress.historyEmpty")}</p>
         ) : (
           app.history.map((h) => (
             <article className="panel mb-3" key={h.id}>
               <div className="flex justify-between gap-3">
                 <span>
-                  {h.date} · {h.training === "dumbbells" ? "Hantle" : "Pompki"}
+                  {h.date} · {t(`training.${h.training}`)}
                 </span>
                 <strong>
                   {h.reps} / {h.target}
@@ -66,20 +68,19 @@ export function AiPanel() {
               </div>
               <p className="text-sm text-muted-foreground mt-2">
                 {Math.floor(h.seconds / 60)} min ·{" "}
-                {h.completed ? "Ukończony" : "Zapisany wcześniej"}
-                {h.difficulty
-                  ? ` · ${h.difficulty === "easy" ? "Łatwo" : h.difficulty === "hard" ? "Trudno" : "W sam raz"}`
-                  : ""}
+                {t(h.completed ? "progress.completed" : "progress.endedEarly")}
+                {h.difficulty ? ` · ${t(`difficulty.${h.difficulty}`)}` : ""}
               </p>
               {h.sets.length > 0 && (
                 <p className="text-sm mt-2">
-                  Serie:{" "}
-                  {h.sets
-                    .map(
-                      (s) =>
-                        `${EXERCISES[s.exercise].name}: ${s.reps}${s.weight !== null ? ` × ${s.weight} kg` : ""}`,
-                    )
-                    .join(" · ")}
+                  {t("progress.sets", {
+                    sets: h.sets
+                      .map(
+                        (s) =>
+                          `${exerciseName(lang, s.exercise)}: ${s.reps}${s.weight !== null ? ` × ${s.weight} kg` : ""}`,
+                      )
+                      .join(" · "),
+                  })}
                 </p>
               )}
             </article>
@@ -87,15 +88,13 @@ export function AiPanel() {
         )}
       </section>
       <section>
-        <h3 className="text-xl font-bold mb-4">Aktywności dodatkowe</h3>
+        <h3 className="text-xl font-bold mb-4">{t("progress.activities")}</h3>
         {!app.activities.length ? (
-          <p className="text-sm text-muted-foreground">
-            W weekend możesz zapisać orbitrek, bieg, wędrówkę lub rower.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("progress.activitiesEmpty")}</p>
         ) : (
           app.activities.map((a) => (
             <p key={a.id} className="panel mb-3 text-sm">
-              {a.date} · {ACTIVITY_NAMES[a.kind]} · {a.minutes} min
+              {a.date} · {t(`activity.${a.kind}`)} · {a.minutes} min
             </p>
           ))
         )}

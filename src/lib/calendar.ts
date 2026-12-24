@@ -1,26 +1,28 @@
 import { dayVolume, estimateSeconds, exerciseFor, type DayPlan } from "./plan-30";
-import { EXERCISES } from "./exercises";
-export function calendarDescription(day: DayPlan): string {
-  const lines = day.sets.map(
-    (n, i) => `Seria ${i + 1}: ${EXERCISES[exerciseFor(day, i)].name} — ${n} powt.`,
-  );
+import { exerciseName } from "./exercises";
+import { count, translate, type Language } from "./i18n/language";
+export function calendarDescription(lang: Language, day: DayPlan): string {
+  const lines = day.sets.map((n, i) => {
+    const set = translate(lang, "training.set", { number: i + 1 });
+    return `${set}: ${exerciseName(lang, exerciseFor(day, i))} — ${count(lang, "training.reps", n)}`;
+  });
   return [
-    `Rozgrzewka: 2 min.`,
+    translate(lang, "calendar.warmup"),
     ...lines,
-    `Przerwy: ${day.rest} s. Wyciszenie: 1 min.`,
-    `Planowany czas: około ${Math.round(estimateSeconds(day) / 60)} min.`,
-    `Ciężar dobierz do poprawnej techniki. Plan możesz zmienić w Push Pal.`,
+    translate(lang, "calendar.breaks", { seconds: day.rest }),
+    translate(lang, "calendar.duration", { minutes: Math.round(estimateSeconds(day) / 60) }),
+    translate(lang, "calendar.advice"),
   ].join("\n");
 }
-export function calendarTitle(day: DayPlan): string {
+export function calendarTitle(lang: Language, day: DayPlan): string {
   return day.training === "dumbbells"
-    ? "PUSH · Hantle — barki, biceps i triceps"
-    : `PUSH · Pompki — ${dayVolume(day)} powtórzeń`;
+    ? translate(lang, "calendar.eventDumbbells")
+    : count(lang, "calendar.eventPushups", dayVolume(day));
 }
 export function eventTimes(day: DayPlan, time: string) {
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error("Nieprawidłowa godzina");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error("Invalid time");
   const start = new Date(`${day.date}T${time}:00`);
-  if (!Number.isFinite(start.getTime())) throw Error("Nieprawidłowa data");
+  if (!Number.isFinite(start.getTime())) throw Error("Invalid date");
   return { start: start.getTime(), end: start.getTime() + estimateSeconds(day) * 1000 };
 }
 function escape(value: string) {
@@ -50,6 +52,7 @@ function localStamp(ms: number) {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
 }
 export function buildCalendar(
+  lang: Language,
   days: DayPlan[],
   time: string,
   reminder = false,
@@ -62,10 +65,10 @@ export function buildCalendar(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Push Pal//Training Calendar//PL",
+    `PRODID:-//Push Pal//Training Calendar//${lang.toUpperCase()}`,
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:PUSH — treningi",
+    `X-WR-CALNAME:${escape(translate(lang, "calendar.name"))}`,
   ];
   for (const day of days.filter((d) => d.sets.length)) {
     const { start, end } = eventTimes(day, time);
@@ -75,8 +78,8 @@ export function buildCalendar(
       `DTSTAMP:${stamp}`,
       `DTSTART:${localStamp(start)}`,
       `DTEND:${localStamp(end)}`,
-      `SUMMARY:${escape(calendarTitle(day))}`,
-      `DESCRIPTION:${escape(calendarDescription(day))}`,
+      `SUMMARY:${escape(calendarTitle(lang, day))}`,
+      `DESCRIPTION:${escape(calendarDescription(lang, day))}`,
       "TRANSP:TRANSPARENT",
     );
     if (reminder)
@@ -84,7 +87,7 @@ export function buildCalendar(
         "BEGIN:VALARM",
         "TRIGGER:-PT15M",
         "ACTION:DISPLAY",
-        "DESCRIPTION:Trening PUSH za 15 minut",
+        `DESCRIPTION:${escape(translate(lang, "calendar.alarm"))}`,
         "END:VALARM",
       );
     lines.push("END:VEVENT");

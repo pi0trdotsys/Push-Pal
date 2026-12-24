@@ -5,10 +5,12 @@ import static org.junit.Assert.*;
 import android.app.Instrumentation;
 import android.app.Activity;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.provider.CalendarContract;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.view.View;
@@ -24,6 +26,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -57,6 +62,12 @@ public class PushPalDeviceTest {
         String result=js("(()=>{const b=[...document.querySelectorAll('button,a')].find(e=>e.textContent.trim()==="+JSONObject.quote(label)+");if(!b)return false;b.click();return true;})()");
         assertEquals("Clickable "+label,"true",result);
     }
+    /** The tests look for Polish texts, whatever the language of the phone. */
+    private static final String USE_POLISH="localStorage.setItem('push-pal:language','pl');";
+    private void restoreLanguage(String original) throws Exception {
+        if(original==null||original.equals("null"))js("localStorage.removeItem('push-pal:language')");
+        else js("localStorage.setItem('push-pal:language',"+original+")");
+    }
     private void reload() {instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().reload());}
     /** Waits for the new page, so a phrase left on the old one cannot pass for a finished reload. */
     private void reloadAndWaitFor(String phrase) throws Exception {
@@ -83,10 +94,11 @@ public class PushPalDeviceTest {
         activity=(MainActivity)instrumentation.startActivitySync(launch);
         waitFor("PUSH");
         String original=js("localStorage.getItem('push-pal:state:v2')");
+        String language=js("localStorage.getItem('push-pal:language')");
         String widgetOriginal=context.getSharedPreferences("push_widget",0).getString("payload",null);
         try {
             // Back up first, then exercise a known temporary plan in this app only.
-            js("localStorage.removeItem('push-pal:state:v2')");reload();waitFor("Ułóż mój plan");
+            js(USE_POLISH+"localStorage.removeItem('push-pal:state:v2')");reload();waitFor("Ułóż mój plan");
             click("Ułóż mój plan");waitFor("Zaczynam trening");
             click("Zaczynam trening");waitFor("Rozpocznij rozgrzewkę");click("Rozpocznij rozgrzewkę");waitFor("Rozgrzewka gotowa");click("Rozgrzewka gotowa");waitFor("Zatwierdź serię");
             setReps(3);Thread.sleep(250);
@@ -143,6 +155,7 @@ public class PushPalDeviceTest {
         } finally {
             if(original==null||original.equals("null"))js("localStorage.removeItem('push-pal:state:v2')");
             else js("localStorage.setItem('push-pal:state:v2',"+original+")");
+            restoreLanguage(language);
             if(widgetOriginal==null)context.getSharedPreferences("push_widget",0).edit().remove("payload").commit();
             else context.getSharedPreferences("push_widget",0).edit().putString("payload",widgetOriginal).commit();
             TrainingWidgetProvider.updateAll(context);
@@ -158,6 +171,7 @@ public class PushPalDeviceTest {
         activity=(MainActivity)instrumentation.startActivitySync(launch);
         waitFor("PUSH");
         String original=js("localStorage.getItem('push-pal:state:v2')");
+        String language=js("localStorage.getItem('push-pal:language')");
         // Longer than any backup below: leftovers would prove that the file was not truncated.
         File chosen=new File(context.getCacheDir(),"backup-device-test.json");
         try(FileOutputStream old=new FileOutputStream(chosen)){old.write(new byte[900000]);}
@@ -171,7 +185,7 @@ public class PushPalDeviceTest {
         };
         instrumentation.addMonitor(saveDialog);
         try {
-            js("localStorage.removeItem('push-pal:state:v2')");reloadAndWaitFor("Ułóż mój plan");
+            js(USE_POLISH+"localStorage.removeItem('push-pal:state:v2')");reloadAndWaitFor("Ułóż mój plan");
             click("Ułóż mój plan");waitFor("Zaczynam trening");
             js("(()=>{const s=JSON.parse(localStorage.getItem('push-pal:state:v2'));s.history=Array.from({length:300},(_,i)=>({id:'device-test-'+i,date:'2026-11-08',reps:40+i%9,target:40,seconds:900,tempo:0,difficulty:'right',completed:true,training:'pushups',sets:[{target:40,reps:40+i%9,seconds:60,restSeconds:60,mode:'manual',exercise:'pushup',weight:null}]}));localStorage.setItem('push-pal:state:v2',JSON.stringify(s));})()");
             reloadAndWaitFor("Zaczynam trening");
@@ -185,7 +199,7 @@ public class PushPalDeviceTest {
             assertEquals(300,new JSONObject(backup).getJSONArray("history").length());
             assertFalse("Temporary copy removed",new File(context.getCacheDir(),"backup-pending.json").exists());
             // Lose everything, then restore from the file that was just written.
-            js("localStorage.clear()");reloadAndWaitFor("Twoje dane");
+            js("localStorage.clear();"+USE_POLISH);reloadAndWaitFor("Twoje dane");
             assertEquals("Nothing left before the restore","null",js("localStorage.getItem('push-pal:state:v2')"));
             js("(()=>{const files=new DataTransfer();files.items.add(new File(["+JSONObject.quote(backup)+"],'push-pal.json',{type:'application/json'}));const input=document.querySelector('input[type=file]');input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
             waitFor("Przywrócenie zastąpi bieżący plan");click("Przywróć dane");waitFor("Kopia została przywrócona.");
@@ -195,6 +209,7 @@ public class PushPalDeviceTest {
             chosen.delete();
             if(original==null||original.equals("null"))js("localStorage.removeItem('push-pal:state:v2')");
             else js("localStorage.setItem('push-pal:state:v2',"+original+")");
+            restoreLanguage(language);
             reload();
         }
     }
@@ -220,5 +235,42 @@ public class PushPalDeviceTest {
             }catch(Throwable error){failure.set(error);}
         });
         if(failure.get()!=null)throw new AssertionError("Widget rendering",failure.get());
+    }
+    /** The widget speaks the language of the app, whatever the phone speaks; data without a language is Polish. */
+    @Test public void nativeWidgetSpeaksTheLanguageOfTheApp() throws Exception {
+        Context context=instrumentation.getTargetContext();
+        Method layout=TrainingWidgetProvider.class.getDeclaredMethod("layout",Context.class,int.class,int.class,int.class);
+        layout.setAccessible(true);
+        SharedPreferences saved=context.getSharedPreferences("push_widget",0);
+        String original=saved.getString("payload",null);
+        String today=new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date());
+        String[][] expected={
+            {"en","\"language\":\"en\",","PUSH · PUSH-UPS","5 sets · about 15 min","60 push-ups / 7 days","Start"},
+            {"pl","\"language\":\"pl\",","PUSH · POMPKI","5 serii · około 15 min","60 pompek / 7 dni","Start"},
+            {"old","","PUSH · POMPKI","5 serii · około 15 min","60 pompek / 7 dni","Start"}};
+        AtomicReference<Throwable> failure=new AtomicReference<>();
+        try {
+            for(String[] e:expected){
+                saved.edit().putString("payload","{"+e[1]+"\"startDate\":\""+today+"\",\"volume\":60,\"plan\":[{\"date\":\""+today+"\",\"training\":\"pushups\",\"sets\":[12,12,12,12,12],\"rest\":135}],\"history\":[{\"date\":\""+today+"\",\"reps\":60,\"completed\":false,\"training\":\"pushups\"}],\"active\":false}").commit();
+                instrumentation.runOnMainSync(()->{
+                    try {
+                        View view=((RemoteViews)layout.invoke(null,context,123,240,220)).apply(context,new FrameLayout(context));
+                        int[] ids={R.id.widget_title,R.id.widget_detail,R.id.widget_trend,R.id.widget_action};
+                        for(int i=0;i<ids.length;i++)assertEquals(e[0],e[i+2],((TextView)view.findViewById(ids[i])).getText().toString());
+                        float density=context.getResources().getDisplayMetrics().density;
+                        view.measure(View.MeasureSpec.makeMeasureSpec((int)(240*density),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec((int)(220*density),View.MeasureSpec.EXACTLY));
+                        view.layout(0,0,view.getMeasuredWidth(),view.getMeasuredHeight());
+                        Bitmap image=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);
+                        view.draw(new Canvas(image));
+                        try(FileOutputStream file=new FileOutputStream(new File(context.getCacheDir(),"widget-"+e[0]+"-test.png"))){image.compress(Bitmap.CompressFormat.PNG,100,file);}
+                    }catch(Throwable error){failure.set(error);}
+                });
+                if(failure.get()!=null)throw new AssertionError("Widget language",failure.get());
+            }
+        } finally {
+            if(original==null)saved.edit().remove("payload").commit();
+            else saved.edit().putString("payload",original).commit();
+            TrainingWidgetProvider.updateAll(context);
+        }
     }
 }

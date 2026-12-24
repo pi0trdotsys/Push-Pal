@@ -1,9 +1,15 @@
-export function renderErrorPage(): string {
+import { languageOfHeader, translate } from "@/lib/i18n/language";
+import type { MessageKey } from "@/lib/i18n/messages";
+
+/** Strona awaryjna serwera; działa bez skryptów aplikacji, więc język bierze z żądania. */
+export function renderErrorPage(request: Request): string {
+  const lang = languageOfHeader(request.headers.get("accept-language"));
+  const t = (key: MessageKey) => translate(lang, key);
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>${t("error.title")}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
@@ -18,11 +24,11 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>${t("error.title")}</h1>
+      <p>${t("error.text")}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">${t("error.retry")}</button>
+        <a class="secondary" href="/">${t("error.home")}</a>
       </div>
     </div>
   </body>

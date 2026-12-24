@@ -31,8 +31,7 @@ export function createNativeRepSensorSource(kind: SensorKind): RepSensorSource |
           if (!cancelled) await plugin.start({ kind });
         })
         .catch(() => {
-          if (!cancelled)
-            onError("Czujnik jest niedostępny. Wybierz tryb ręczny lub drugi czujnik.");
+          if (!cancelled) onError("sensor.unavailable");
         });
       return () => {
         cancelled = true;

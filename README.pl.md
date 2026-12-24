@@ -17,13 +17,13 @@
 
 </div>
 
-PUSH to osobisty plan treningowy dla kogoś, kto chce się ruszać codziennie, ale bez siłowni. Mówi, co zrobić dzisiaj, prowadzi przez serie i przerwy, a gdy ostatnie treningi były łatwe, proponuje trochę większy cel. Wszystko działa bez internetu, bez konta i bez modelu AI. Aplikacja działa na Androidzie i w przeglądarce, po polsku.
+PUSH to osobisty plan treningowy dla kogoś, kto chce się ruszać codziennie, ale bez siłowni. Mówi, co zrobić dzisiaj, prowadzi przez serie i przerwy, a gdy ostatnie treningi były łatwe, proponuje trochę większy cel. Wszystko działa bez internetu, bez konta i bez modelu AI. Aplikacja działa na Androidzie i w przeglądarce.
 
 ## Zrzuty ekranu
 
 | Dziś | Trening | Postępy | Plan |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/dzis-v2.jpg" width="180" alt="Dziś: 60 pompek w pięciu seriach i rytm tygodnia"> | <img src="docs/screenshots/sesja.png" width="180" alt="Trening: animowany schemat pompki, 8 z 12 powtórzeń"> | <img src="docs/screenshots/postepy.png" width="180" alt="Postępy: ostatnie 7 dni i propozycja nowego celu"> | <img src="docs/screenshots/plan.png" width="180" alt="Plan: cel pompek i eksport do kalendarza"> |
+| <img src="docs/screenshots/pl/today.png" width="180" alt="Dziś: 60 pompek w pięciu seriach i rytm tygodnia"> | <img src="docs/screenshots/pl/workout.png" width="180" alt="Trening: animowany schemat pompki, 8 z 12 powtórzeń"> | <img src="docs/screenshots/pl/progress.png" width="180" alt="Postępy: ostatnie 7 dni i propozycja nowego celu"> | <img src="docs/screenshots/pl/plan.png" width="180" alt="Plan: cel pompek i eksport do kalendarza"> |
 
 Zrzuty pokazują przykładowe dane.
 
@@ -37,6 +37,7 @@ Zrzuty pokazują przykładowe dane.
 - **Cel rośnie razem z Tobą**: po trzech porównywalnych treningach aplikacja proponuje małą zmianę. Bez Twojej zgody nic się nie zmienia.
 - **Widżet na ekranie głównym Androida**: dzisiejszy trening, cel i czas, w dowolnym rozmiarze.
 - **Eksport do kalendarza**: dzisiejszy trening w kalendarzu telefonu albo najbliższe 30 dni w pliku `.ics`.
+- **Po polsku i po angielsku**: aplikacja i widżet mówią językiem telefonu albo tym, który wybierzesz na końcu zakładki Plan.
 - **Aktualizacje z wnętrza aplikacji na Androidzie**: aplikacja znajduje nową wersję, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Nigdy nie przerywa treningu.
 
 ## Jak zacząć
@@ -142,12 +143,14 @@ Treningi zostają na Twoim urządzeniu. Nie ma konta ani naszego serwera. Aplika
 ## Dla deweloperów
 
 ```bash
-npm test                 # logika treningu, tests/training.test.mjs
+npm test                 # logika treningu i teksty w obu językach, tests/
 npm run typecheck
 npm run lint
 ```
 
 Ekrany i logika w `src/` są wspólne. Wersja web renderuje się na serwerze, a telefon dostaje statyczny build, który zaczyna się w `src/mobile-main.tsx`.
+
+Teksty aplikacji są w `src/lib/i18n/messages.ts`, a teksty widżetu w `res/values` i `res/values-pl`. Gdy tekstu brakuje w jednym języku albo jest wpisany poza tymi plikami, testy nie przechodzą.
 
 Przed wydaniem sprawdź na telefonie: oba czujniki i telefon bez nich, wyjście z aplikacji i jej ubicie, wznowienie, mały, szeroki i wysoki widżet, zmianę daty, start z widżetu, edytor kalendarza i import pliku `.ics`. Testy JavaScript tego nie zastępują.
 

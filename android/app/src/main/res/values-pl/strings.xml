@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_description">Trening pompek, odpoczynek i postępy. Dopasuj rozmiar do swojego ekranu.</string>
+    <string name="widget_content">Push Pal — otwórz trening lub plan</string>
+    <string name="widget_begin">Zacznij</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_open">Otwórz</string>
+    <string name="widget_resume">Wznów</string>
+    <string name="widget_make_plan">Otwórz aplikację i ułóż swój plan</string>
+    <string name="widget_refresh">Otwórz aplikację, aby odświeżyć plan</string>
+    <string name="widget_rhythm">Twój rytm zaczyna się dziś</string>
+    <string name="widget_progress_waits">Twój postęp czeka</string>
+    <string name="widget_well_done">Dobra robota. Teraz regeneracja.</string>
+    <string name="widget_day_off">Dzień wolny</string>
+    <string name="widget_title_resume">PUSH · WZNÓW</string>
+    <string name="widget_title_done">PUSH · GOTOWE</string>
+    <string name="widget_title_rest">PUSH · ODPOCZYNEK</string>
+    <string name="widget_title_dumbbells">PUSH · HANTLE</string>
+    <string name="widget_title_pushups">PUSH · POMPKI</string>
+    <plurals name="widget_sets">
+        <item quantity="one">%1$d serii · około %2$d min</item>
+        <item quantity="few">%1$d serii · około %2$d min</item>
+        <item quantity="many">%1$d serii · około %2$d min</item>
+        <item quantity="other">%1$d serii · około %2$d min</item>
+    </plurals>
+    <plurals name="widget_week_pushups">
+        <item quantity="one">%1$d pompek / 7 dni</item>
+        <item quantity="few">%1$d pompek / 7 dni</item>
+        <item quantity="many">%1$d pompek / 7 dni</item>
+        <item quantity="other">%1$d pompek / 7 dni</item>
+    </plurals>
+    <plurals name="widget_week_dumbbells">
+        <item quantity="one">%1$d powt. z hantlami / 7 dni</item>
+        <item quantity="few">%1$d powt. z hantlami / 7 dni</item>
+        <item quantity="many">%1$d powt. z hantlami / 7 dni</item>
+        <item quantity="other">%1$d powt. z hantlami / 7 dni</item>
+    </plurals>
+</resources>

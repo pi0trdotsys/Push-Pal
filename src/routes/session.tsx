@@ -20,11 +20,13 @@ import {
   remainingSeconds,
 } from "@/lib/session-machine";
 import { ExerciseGuide } from "@/components/exercise-guide";
-import { EXERCISES } from "@/lib/exercises";
+import { exerciseName } from "@/lib/exercises";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import { exerciseFor } from "@/lib/plan-30";
 import { setKeepAwake } from "@/lib/widget-bridge";
 export const Route = createFileRoute("/session")({ component: SessionPage });
 function SessionPage() {
+  const { lang, t, n } = useLanguage();
   const app = useAppState(),
     navigate = useNavigate(),
     s = app.active;
@@ -113,46 +115,44 @@ function SessionPage() {
     const day = todayPlan(app);
     return (
       <main className="page flex flex-col justify-center gap-6">
-        <p className="eyebrow text-accent">Gotowy na swój trening?</p>
+        <p className="eyebrow text-accent">{t("session.ready")}</p>
         <h1 className="text-4xl font-bold">
-          {day.training === "dumbbells" ? "Hantle: barki i ramiona." : "15 minut dla siebie."}
+          {t(day.training === "dumbbells" ? "session.introDumbbells" : "session.introPushups")}
         </h1>
-        <p className="text-muted-foreground">
-          Połóż telefon stabilnie. Zacznij od 2 minut spokojnej rozgrzewki: nadgarstki, barki i
-          łatwe ruchy. W razie bólu przerwij ćwiczenie.
-        </p>
+        <p className="text-muted-foreground">{t("session.introText")}</p>
         {day.sets.length ? (
           <button className="primary-button" onClick={() => saveActive(newSession(day))}>
-            Rozpocznij rozgrzewkę
+            {t("session.begin")}
           </button>
         ) : (
-          <p>
-            Dzisiaj masz zaplanowany odpoczynek. Zmień termin na ekranie Dziś, jeśli chcesz
-            przesunąć trening.
-          </p>
+          <p>{t("session.restDay")}</p>
         )}
         <Link className="secondary-button" to="/">
-          Wróć
+          {t("session.back")}
         </Link>
       </main>
     );
   }
-  if (s.phase === "review")
+  if (s.phase === "review") {
+    const totalReps = s.sets.reduce((a, b) => a + b.reps, 0);
     return (
       <main className="page space-y-7">
-        <p className="eyebrow text-accent">Trening zapisany roboczo</p>
-        <h1 className="text-4xl font-bold">Dobra robota.</h1>
+        <p className="eyebrow text-accent">{t("session.draftSaved")}</p>
+        <h1 className="text-4xl font-bold">{t("session.wellDone")}</h1>
         <p className="text-6xl font-bold">
-          {s.sets.reduce((a, b) => a + b.reps, 0)}{" "}
+          {totalReps}{" "}
           <span className="text-lg text-muted-foreground">
-            {s.plan.training === "dumbbells" ? "powtórzeń" : "pompek"}
+            {n(
+              s.plan.training === "dumbbells" ? "session.totalReps" : "session.totalPushups",
+              totalReps,
+            )}
           </span>
         </p>
         <div className="panel space-y-3">
           {s.sets.map((entry, i) => (
             <p key={i} className="flex justify-between">
               <span>
-                Seria {i + 1} · {EXERCISES[entry.exercise].name}
+                {t("training.set", { number: i + 1 })} · {exerciseName(lang, entry.exercise)}
                 {entry.weight !== null ? ` · ${entry.weight} kg` : ""}
               </span>
               <strong>
@@ -160,11 +160,9 @@ function SessionPage() {
               </strong>
             </p>
           ))}
-          {!s.sets.length && (
-            <p className="text-muted-foreground">Sesja zakończona bez wykonanej serii.</p>
-          )}
+          {!s.sets.length && <p className="text-muted-foreground">{t("session.noSets")}</p>}
         </div>
-        <h2 className="font-semibold">Jak było?</h2>
+        <h2 className="font-semibold">{t("session.howWasIt")}</h2>
         <div className="grid grid-cols-3 gap-2">
           {(["easy", "right", "hard"] as const).map((d) => (
             <button
@@ -173,7 +171,7 @@ function SessionPage() {
               className={`secondary-button ${difficulty === d ? "selected" : ""}`}
               onClick={() => setDifficulty(d)}
             >
-              {d === "easy" ? "Łatwo" : d === "hard" ? "Trudno" : "W sam raz"}
+              {t(`difficulty.${d}`)}
             </button>
           ))}
         </div>
@@ -185,13 +183,12 @@ function SessionPage() {
             void navigate({ to: "/insights" });
           }}
         >
-          Zapisz i zakończ
+          {t("session.save")}
         </button>
-        <p className="text-xs text-muted-foreground">
-          Czas sesji obejmuje ćwiczenia i przerwy. Pauzy i czas z zamkniętą aplikacją są pomijane.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("session.timeNote")}</p>
       </main>
     );
+  }
   const dumbbells = s.plan.training === "dumbbells";
   const timed = s.phase !== "set",
     left = remainingSeconds(s, now),
@@ -200,17 +197,13 @@ function SessionPage() {
     <main className="page session-page space-y-6">
       <header className="flex justify-between items-center">
         <p className="eyebrow text-accent">
-          {s.phase === "warmup"
-            ? "Przygotowanie"
-            : s.phase === "rest"
-              ? "Złap oddech"
-              : s.phase === "cooldown"
-                ? "Wyciszenie"
-                : `Seria ${s.index + 1} / ${s.plan.sets.length}`}
+          {s.phase === "set"
+            ? t("session.setOf", { number: s.index + 1, total: s.plan.sets.length })
+            : t(`session.${s.phase}`)}
         </p>
         <button
           className="icon-button"
-          aria-label={s.paused ? "Wznów" : "Pauza"}
+          aria-label={t(s.paused ? "session.resumeShort" : "session.pause")}
           onClick={() => saveActive(s.paused ? resumeSession(s) : pauseSession(s))}
         >
           {s.paused ? <Play size={20} /> : <Pause size={20} />}
@@ -223,14 +216,17 @@ function SessionPage() {
         </h1>
         <p className="text-lg text-muted-foreground">
           {s.paused
-            ? "Pauza · postęp jest zapisany"
+            ? t("session.paused")
             : s.phase === "warmup"
-              ? "Rozgrzej nadgarstki i barki"
+              ? t("session.warmupText")
               : s.phase === "rest"
-                ? `Dalej: ${EXERCISES[exerciseFor(s.plan, s.index + 1)].name} · ${s.plan.sets[s.index + 1]} powt.`
+                ? t("session.nextExercise", {
+                    exercise: exerciseName(lang, exerciseFor(s.plan, s.index + 1)),
+                    reps: n("training.reps", s.plan.sets[s.index + 1] ?? 0),
+                  })
                 : s.phase === "cooldown"
-                  ? "Spokojny oddech i rozluźnienie"
-                  : `Cel: ${target} powtórzeń`}
+                  ? t("session.cooldownText")
+                  : n("session.target", target)}
         </p>
         {!timed && (
           <div className="w-full h-1 rounded-full bg-white/10">
@@ -248,19 +244,19 @@ function SessionPage() {
               className={`secondary-button ${s.mode === "manual" ? "selected" : ""}`}
               onClick={() => saveActive({ ...pauseSession(s), mode: "manual" })}
             >
-              Ręcznie
+              {t("session.manual")}
             </button>
             <button
               className={`secondary-button ${s.mode === "sensor" && s.plan.training === "pushups" ? "selected" : ""}`}
               disabled={!source || dumbbells}
               onClick={() => saveActive({ ...pauseSession(s), mode: "sensor" })}
             >
-              Czujnik
+              {t("session.sensor")}
             </button>
           </div>
           {dumbbells && (
             <label className="flex items-center justify-between text-sm">
-              Ciężar jednego hantla (kg)
+              {t("session.weight")}
               <input
                 className="number-input w-24"
                 type="number"
@@ -277,26 +273,22 @@ function SessionPage() {
               />
             </label>
           )}
-          {!source && (
-            <p className="text-xs text-muted-foreground">
-              W przeglądarce działa tryb ręczny. Nie symulujemy wykonanych pompek.
-            </p>
-          )}
+          {!source && <p className="text-xs text-muted-foreground">{t("session.browserNote")}</p>}
           {sensor.error && (
             <p role="alert" className="notice">
-              {sensor.error}
+              {t(sensor.error)}
             </p>
           )}
           <div className="flex items-center justify-center gap-4">
             <button
               className="icon-button"
-              aria-label="Odejmij powtórzenie"
+              aria-label={t("session.minusRep")}
               onClick={() => saveActive({ ...s, reps: Math.max(0, s.reps - 1) })}
             >
               <Minus />
             </button>
             <label className="sr-only" htmlFor="reps">
-              Wykonane powtórzenia
+              {t("session.repsDone")}
             </label>
             <input
               id="reps"
@@ -312,7 +304,7 @@ function SessionPage() {
             />
             <button
               className="icon-button"
-              aria-label="Dodaj powtórzenie"
+              aria-label={t("session.plusRep")}
               onClick={() => saveActive({ ...s, reps: Math.min(999, s.reps + 1) })}
             >
               <Plus />
@@ -322,24 +314,26 @@ function SessionPage() {
       )}
       {s.paused ? (
         <button className="primary-button" onClick={() => saveActive(resumeSession(s))}>
-          Wznów trening
+          {t("session.resume")}
         </button>
       ) : (
         <button className="primary-button" onClick={() => saveActive(nextPhase(s))}>
-          {s.phase === "set"
-            ? "Zatwierdź serię"
-            : s.phase === "rest"
-              ? "Zakończ przerwę"
-              : s.phase === "warmup"
-                ? "Rozgrzewka gotowa"
-                : "Przejdź do podsumowania"}
+          {t(
+            s.phase === "set"
+              ? "session.confirmSet"
+              : s.phase === "rest"
+                ? "session.endRest"
+                : s.phase === "warmup"
+                  ? "session.warmupDone"
+                  : "session.toReview",
+          )}
         </button>
       )}
       <button
         className="text-sm text-muted-foreground py-3"
         onClick={() => saveActive(reviewSession(s))}
       >
-        Zakończ wcześniej i zachowaj wynik
+        {t("session.finishEarly")}
       </button>
     </main>
   );

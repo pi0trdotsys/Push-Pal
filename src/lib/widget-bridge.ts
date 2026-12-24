@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import type { AppState } from "./session-store";
+import { currentLanguage } from "./i18n/language";
 const widget = registerPlugin<{ update(options: { payload: string }): Promise<void> }>(
   "TrainingWidget",
 );
@@ -14,6 +15,7 @@ export async function syncWidget(s: AppState) {
   if (!Capacitor.isNativePlatform()) return;
   await widget.update({
     payload: JSON.stringify({
+      language: currentLanguage(),
       startDate: s.startDate,
       volume: s.volume,
       dumbbellReps: s.dumbbellReps,
