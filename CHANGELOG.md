@@ -1,0 +1,20 @@
+# Zmiany
+
+Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
+
+## 1.1.0 (2026-12-24)
+
+- „Eksportuj kopię JSON” działa na Androidzie: otwiera systemowe okno zapisu i potwierdza, że plik powstał. Wcześniej przycisk nic nie robił.
+- Aktualizacje z wnętrza aplikacji: PUSH znajduje nową wersję, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Twoje dane zostają.
+- Sekcja „Aktualizacje” na końcu zakładki Plan: zainstalowana wersja, sprawdzanie na żądanie i historia zmian.
+- W trakcie treningu aplikacja nie proponuje aktualizacji.
+- Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
+
+## 1.0.0 (2026-11-08)
+
+- Pompki i hantle naprzemiennie, około 15 minut na sesję.
+- Instrukcje i animacje ćwiczeń na barki, biceps i triceps.
+- Opcjonalny orbitrek, bieganie, wędrówka i rower w weekendy.
+- Zapis i wznawianie treningów, historia, kopie danych i propozycje progresji.
+- Responsywny widget Android oraz eksport planu do kalendarza.
+- Naprawiony błąd przekazywania dat do natywnego kalendarza.

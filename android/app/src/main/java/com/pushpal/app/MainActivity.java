@@ -5,6 +5,7 @@ import android.content.Intent;
 import com.getcapacitor.BridgeActivity;
 import com.pushpal.app.backup.BackupFilePlugin;
 import com.pushpal.app.repsensor.RepSensorPlugin;
+import com.pushpal.app.update.AppUpdatePlugin;
 import com.pushpal.app.widget.TrainingWidgetPlugin;
 
 public class MainActivity extends BridgeActivity {
@@ -13,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RepSensorPlugin.class);
         registerPlugin(TrainingWidgetPlugin.class);
         registerPlugin(BackupFilePlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
     @Override
