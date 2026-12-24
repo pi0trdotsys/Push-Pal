@@ -5,6 +5,7 @@ import { PlanEditor } from "@/components/plan-editor";
 import { CalendarOptions } from "@/components/calendar-options";
 import { useRepSensor, type SensorKind } from "@/hooks/use-rep-sensor";
 import { useNativeRepSensorSource } from "@/lib/native-sensor";
+import { saveBackupFile } from "@/lib/backup-file";
 import {
   regeneratePlan,
   setSensorKind,
@@ -22,13 +23,14 @@ function PlanPage() {
     [importRaw, setImportRaw] = useState<string | null>(null);
   const source = useNativeRepSensorSource(app.sensorKind),
     test = useRepSensor({ kind: app.sensorKind, threshold: app.threshold, source });
-  function download() {
-    const url = URL.createObjectURL(new Blob([exportBackup()], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `push-pal-${app.today}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  async function saveBackup() {
+    setMessage("");
+    try {
+      const result = await saveBackupFile(`push-pal-${app.today}.json`, exportBackup());
+      if (result === "saved") setMessage("Kopia została zapisana w wybranym miejscu.");
+    } catch {
+      setMessage("Nie udało się zapisać kopii. Spróbuj wybrać inne miejsce.");
+    }
   }
   return (
     <main className="page space-y-8">
@@ -139,7 +141,7 @@ function PlanPage() {
           Historia pozostaje na tym urządzeniu. Zapisz kopię, zanim usuniesz aplikację lub dane
           przeglądarki.
         </p>
-        <button className="secondary-button w-full" onClick={download}>
+        <button className="secondary-button w-full" onClick={() => void saveBackup()}>
           Eksportuj kopię JSON
         </button>
         <label className="secondary-button cursor-pointer">

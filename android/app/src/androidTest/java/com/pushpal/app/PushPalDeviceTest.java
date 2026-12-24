@@ -15,12 +15,15 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.RemoteViews;
 import android.widget.TextView;
+import androidx.core.content.FileProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.pushpal.app.widget.TrainingWidgetProvider;
 import java.lang.reflect.Method;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -55,6 +58,13 @@ public class PushPalDeviceTest {
         assertEquals("Clickable "+label,"true",result);
     }
     private void reload() {instrumentation.runOnMainSync(() -> activity.getBridge().getWebView().reload());}
+    /** Waits for the new page, so a phrase left on the old one cannot pass for a finished reload. */
+    private void reloadAndWaitFor(String phrase) throws Exception {
+        js("document.documentElement.dataset.beforeReload='1'");reload();
+        long deadline=System.currentTimeMillis()+15000;
+        while(System.currentTimeMillis()<deadline&&!"false".equals(js("'beforeReload' in document.documentElement.dataset")))Thread.sleep(100);
+        waitFor(phrase);
+    }
     private void setReps(int reps) throws Exception {
         assertEquals("true",js("(()=>{const e=document.querySelector('#reps');if(!e)return false;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'"+reps+"');e.dispatchEvent(new Event('input',{bubbles:true}));return true;})()"));
     }
@@ -136,6 +146,52 @@ public class PushPalDeviceTest {
             if(widgetOriginal==null)context.getSharedPreferences("push_widget",0).edit().remove("payload").commit();
             else context.getSharedPreferences("push_widget",0).edit().putString("payload",widgetOriginal).commit();
             TrainingWidgetProvider.updateAll(context);
+            reload();
+        }
+    }
+    @Test public void backupIsWrittenToTheChosenFileAndRestoresTheSameEntries() throws Exception {
+        Context context=instrumentation.getTargetContext();
+        Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        activity=(MainActivity)instrumentation.startActivitySync(launch);
+        waitFor("PUSH");
+        String original=js("localStorage.getItem('push-pal:state:v2')");
+        // Longer than any backup below: leftovers would prove that the file was not truncated.
+        File chosen=new File(context.getCacheDir(),"backup-device-test.json");
+        try(FileOutputStream old=new FileOutputStream(chosen)){old.write(new byte[900000]);}
+        AtomicReference<Intent> saveIntent=new AtomicReference<>();
+        Instrumentation.ActivityMonitor saveDialog=new Instrumentation.ActivityMonitor(){
+            @Override public Instrumentation.ActivityResult onStartActivity(Intent intent){
+                if(!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction()))return null;
+                saveIntent.set(new Intent(intent));
+                return new Instrumentation.ActivityResult(Activity.RESULT_OK,new Intent().setData(FileProvider.getUriForFile(context,context.getPackageName()+".fileprovider",chosen)));
+            }
+        };
+        instrumentation.addMonitor(saveDialog);
+        try {
+            js("localStorage.removeItem('push-pal:state:v2')");reloadAndWaitFor("Ułóż mój plan");
+            click("Ułóż mój plan");waitFor("Zaczynam trening");
+            js("(()=>{const s=JSON.parse(localStorage.getItem('push-pal:state:v2'));s.history=Array.from({length:300},(_,i)=>({id:'device-test-'+i,date:'2026-11-08',reps:40+i%9,target:40,seconds:900,tempo:0,difficulty:'right',completed:true,training:'pushups',sets:[{target:40,reps:40+i%9,seconds:60,restSeconds:60,mode:'manual',exercise:'pushup',weight:null}]}));localStorage.setItem('push-pal:state:v2',JSON.stringify(s));})()");
+            reloadAndWaitFor("Zaczynam trening");
+            String before=js("localStorage.getItem('push-pal:state:v2')");
+            click("Plan");waitFor("Twoje dane");click("Eksportuj kopię JSON");
+            waitFor("Kopia została zapisana");
+            assertNotNull("System save dialog requested",saveIntent.get());
+            assertEquals("application/json",saveIntent.get().getType());
+            assertTrue(saveIntent.get().getStringExtra(Intent.EXTRA_TITLE).matches("push-pal-\\d{4}-\\d{2}-\\d{2}\\.json"));
+            String backup=new String(Files.readAllBytes(chosen.toPath()),StandardCharsets.UTF_8);
+            assertEquals(300,new JSONObject(backup).getJSONArray("history").length());
+            assertFalse("Temporary copy removed",new File(context.getCacheDir(),"backup-pending.json").exists());
+            // Lose everything, then restore from the file that was just written.
+            js("localStorage.clear()");reloadAndWaitFor("Ułóż mój plan");click("Plan");waitFor("Twoje dane");
+            js("(()=>{const files=new DataTransfer();files.items.add(new File(["+JSONObject.quote(backup)+"],'push-pal.json',{type:'application/json'}));const input=document.querySelector('input[type=file]');input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
+            waitFor("Przywrócenie zastąpi bieżący plan");click("Przywróć dane");waitFor("Kopia została przywrócona.");
+            assertEquals("Same entries after restore",before,js("localStorage.getItem('push-pal:state:v2')"));
+        } finally {
+            instrumentation.removeMonitor(saveDialog);
+            chosen.delete();
+            if(original==null||original.equals("null"))js("localStorage.removeItem('push-pal:state:v2')");
+            else js("localStorage.setItem('push-pal:state:v2',"+original+")");
             reload();
         }
     }

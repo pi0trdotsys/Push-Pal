@@ -3,6 +3,7 @@ package com.pushpal.app;
 import android.os.Bundle;
 import android.content.Intent;
 import com.getcapacitor.BridgeActivity;
+import com.pushpal.app.backup.BackupFilePlugin;
 import com.pushpal.app.repsensor.RepSensorPlugin;
 import com.pushpal.app.widget.TrainingWidgetPlugin;
 
@@ -11,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RepSensorPlugin.class);
         registerPlugin(TrainingWidgetPlugin.class);
+        registerPlugin(BackupFilePlugin.class);
         super.onCreate(savedInstanceState);
     }
     @Override

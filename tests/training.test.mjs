@@ -29,6 +29,7 @@ function load(name, overrides = {}) {
       TextEncoder,
       Set,
       window: overrides.window,
+      ...overrides.globals,
     },
     { filename: name + ".ts" },
   );
@@ -235,4 +236,58 @@ test("arm targets persist through reload and keep the 15-minute budget", () => {
     d = s.plan.find((d) => d.training === "dumbbells");
   assert.equal(d.sets[0], 12);
   assert.ok(Math.abs(plan.estimateSeconds(d) - 900) <= 2);
+});
+function backupFile(native, save) {
+  const calls = [],
+    downloads = [];
+  const { saveBackupFile } = load("backup-file", {
+    "@capacitor/core": {
+      Capacitor: { isNativePlatform: () => native },
+      registerPlugin: (plugin) => ({
+        save: async (options) => {
+          calls.push({ plugin, ...options });
+          return save();
+        },
+      }),
+    },
+    globals: {
+      Blob,
+      URL: { createObjectURL: (blob) => blob, revokeObjectURL: () => {} },
+      setTimeout: () => 0,
+      document: {
+        createElement: () => ({
+          click() {
+            downloads.push({ name: this.download, blob: this.href });
+          },
+        }),
+      },
+    },
+  });
+  return { saveBackupFile, calls, downloads };
+}
+test("backup on Android goes to the native save dialog, never to a WebView download", async () => {
+  const { store } = storeWith({});
+  store.completeOnboarding(40);
+  const content = store.exportBackup();
+  const saved = backupFile(true, () => ({ saved: true }));
+  assert.equal(await saved.saveBackupFile("push-pal-2026-12-24.json", content), "saved");
+  assert.deepEqual(normalize(saved.calls), [
+    { plugin: "BackupFile", name: "push-pal-2026-12-24.json", content },
+  ]);
+  assert.equal(saved.downloads.length, 0);
+  const cancelled = backupFile(true, () => ({ saved: false }));
+  assert.equal(await cancelled.saveBackupFile("a.json", content), "cancelled");
+  const failed = backupFile(true, () => {
+    throw Error("disk full");
+  });
+  await assert.rejects(failed.saveBackupFile("a.json", content));
+});
+test("backup in the browser is still a plain JSON download", async () => {
+  const web = backupFile(false, () => assert.fail("native plugin used in the browser"));
+  assert.equal(await web.saveBackupFile("push-pal-2026-12-24.json", '{"a":1}'), "downloaded");
+  assert.equal(web.calls.length, 0);
+  assert.equal(web.downloads.length, 1);
+  assert.equal(web.downloads[0].name, "push-pal-2026-12-24.json");
+  assert.equal(web.downloads[0].blob.type, "application/json");
+  assert.equal(await web.downloads[0].blob.text(), '{"a":1}');
 });
