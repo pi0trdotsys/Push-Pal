@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { MessageKey } from "@/lib/i18n/messages";
 export type SensorKind = "proximity" | "hall";
 export type SensorStatus = "idle" | "running" | "paused";
 export type RepSensorSource = {
   kind: SensorKind;
   subscribe(
     onSample: (sample: { distance: number }) => void,
-    onError: (message: string) => void,
+    onError: (message: MessageKey) => void,
   ): () => void;
 };
 type Options = {
@@ -24,7 +25,7 @@ export function useRepSensor({
     [distance, setDistance] = useState(20),
     [reps, setReps] = useState(0),
     [tempo, setTempo] = useState(0),
-    [error, setError] = useState<string | null>(null);
+    [error, setError] = useState<MessageKey | null>(null);
   const below = useRef(false),
     last = useRef<number | null>(null),
     thresholdRef = useRef(threshold),
@@ -53,7 +54,7 @@ export function useRepSensor({
         },
       );
     if (!demo) {
-      setError("Automatyczne liczenie wymaga czujnika Androida. Użyj trybu ręcznego.");
+      setError("sensor.needsAndroid");
       setStatus("paused");
       return;
     }

@@ -1,8 +1,36 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="widget_description">Trening pompek, odpoczynek i postępy. Dopasuj rozmiar do swojego ekranu.</string>
-    <string name="app_name">Push Pal</string>
-    <string name="title_activity_main">Push Pal</string>
-    <string name="package_name">com.pushpal.app</string>
-    <string name="custom_url_scheme">com.pushpal.app</string>
+    <string name="app_name" translatable="false">Push Pal</string>
+    <string name="title_activity_main" translatable="false">Push Pal</string>
+    <string name="package_name" translatable="false">com.pushpal.app</string>
+    <string name="custom_url_scheme" translatable="false">com.pushpal.app</string>
+    <string name="widget_description">Push-up workouts, rest and progress. Resize it to fit your screen.</string>
+    <string name="widget_content">Push Pal: open the workout or the plan</string>
+    <string name="widget_begin">Begin</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_resume">Resume</string>
+    <string name="widget_make_plan">Open the app and make your plan</string>
+    <string name="widget_refresh">Open the app to refresh the plan</string>
+    <string name="widget_rhythm">Your rhythm starts today</string>
+    <string name="widget_progress_waits">Your progress is waiting</string>
+    <string name="widget_well_done">Well done. Now recover.</string>
+    <string name="widget_day_off">Rest day</string>
+    <string name="widget_title_resume">PUSH · RESUME</string>
+    <string name="widget_title_done">PUSH · DONE</string>
+    <string name="widget_title_rest">PUSH · REST</string>
+    <string name="widget_title_dumbbells">PUSH · DUMBBELLS</string>
+    <string name="widget_title_pushups">PUSH · PUSH-UPS</string>
+    <plurals name="widget_sets">
+        <item quantity="one">%1$d set · about %2$d min</item>
+        <item quantity="other">%1$d sets · about %2$d min</item>
+    </plurals>
+    <plurals name="widget_week_pushups">
+        <item quantity="one">%1$d push-up / 7 days</item>
+        <item quantity="other">%1$d push-ups / 7 days</item>
+    </plurals>
+    <plurals name="widget_week_dumbbells">
+        <item quantity="one">%1$d rep with dumbbells / 7 days</item>
+        <item quantity="other">%1$d reps with dumbbells / 7 days</item>
+    </plurals>
 </resources>

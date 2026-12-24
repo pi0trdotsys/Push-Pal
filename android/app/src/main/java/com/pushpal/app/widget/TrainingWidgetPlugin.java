@@ -23,8 +23,8 @@ public class TrainingWidgetPlugin extends Plugin {
         long end = call.getData().optLong("end", -1L);
         if(start <= 0 || end <= start) { call.reject("Nieprawidłowy termin."); return; }
         Intent intent = new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
-            .putExtra(CalendarContract.Events.TITLE, call.getString("title", "Trening PUSH"))
-            .putExtra(CalendarContract.Events.DESCRIPTION, call.getString("description", "") + (Boolean.TRUE.equals(call.getBoolean("reminder", false)) ? "\nUstaw przypomnienie 15 min przed treningiem." : ""))
+            .putExtra(CalendarContract.Events.TITLE, call.getString("title", "PUSH"))
+            .putExtra(CalendarContract.Events.DESCRIPTION, call.getString("description", ""))
             .putExtra(CalendarContract.Events.HAS_ALARM, Boolean.TRUE.equals(call.getBoolean("reminder", false)) ? 1 : 0)
             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
             .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end);
@@ -38,13 +38,13 @@ public class TrainingWidgetPlugin extends Plugin {
         try {
             String content = call.getString("content", "");
             if(!content.startsWith("BEGIN:VCALENDAR") || content.length()>1000000) { call.reject("Nieprawidłowy kalendarz."); return; }
-            File file = new File(getContext().getCacheDir(), "push-plan-30-dni.ics");
+            File file = new File(getContext().getCacheDir(), new File(call.getString("name", "push-plan.ics")).getName());
             try(FileOutputStream output = new FileOutputStream(file)) { output.write(content.getBytes(StandardCharsets.UTF_8)); }
             Intent intent = new Intent(Intent.ACTION_SEND).setType("text/calendar")
                 .putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getContext(),getContext().getPackageName()+".fileprovider",file))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             getActivity().runOnUiThread(() -> {
-                try { getActivity().startActivity(Intent.createChooser(intent,"Dodaj plan do kalendarza")); call.resolve(); }
+                try { getActivity().startActivity(Intent.createChooser(intent,call.getString("title", ""))); call.resolve(); }
                 catch(Exception error) { call.reject("Nie można udostępnić kalendarza."); }
             });
         } catch(Exception error) { call.reject("Nie udało się przygotować kalendarza."); }

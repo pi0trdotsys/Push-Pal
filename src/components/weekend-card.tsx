@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { logWeekendActivity, useAppState, type WeekendActivity } from "@/lib/session-store";
-export const ACTIVITY_NAMES = {
-  elliptical: "Orbitrek",
-  run: "Bieganie",
-  hike: "Wędrówka",
-  bike: "Rower",
-} as const;
+import { useLanguage } from "@/lib/i18n/useLanguage";
+const ACTIVITIES: WeekendActivity["kind"][] = ["elliptical", "run", "hike", "bike"];
 export function WeekendCard() {
+  const { t } = useLanguage();
   const app = useAppState(),
     [kind, setKind] = useState<WeekendActivity["kind"]>("hike"),
     [minutes, setMinutes] = useState(30),
@@ -15,14 +12,11 @@ export function WeekendCard() {
   if (day !== 0 && day !== 6) return null;
   return (
     <section className="panel space-y-4">
-      <p className="eyebrow text-accent">Weekend / opcjonalnie</p>
-      <h2 className="text-xl font-bold">Zmień otoczenie.</h2>
-      <p className="text-sm text-muted-foreground">
-        Wybierz dodatkową aktywność w spokojnym tempie. Jeśli potrzebujesz regeneracji, możesz ją
-        pominąć.
-      </p>
+      <p className="eyebrow text-accent">{t("weekend.eyebrow")}</p>
+      <h2 className="text-xl font-bold">{t("weekend.title")}</h2>
+      <p className="text-sm text-muted-foreground">{t("weekend.text")}</p>
       <div className="grid grid-cols-2 gap-2">
-        {(Object.keys(ACTIVITY_NAMES) as WeekendActivity["kind"][]).map((k) => (
+        {ACTIVITIES.map((k) => (
           <button
             className={`secondary-button ${k === kind ? "selected" : ""}`}
             key={k}
@@ -31,12 +25,12 @@ export function WeekendCard() {
               setSaved(false);
             }}
           >
-            {ACTIVITY_NAMES[k]}
+            {t(`activity.${k}`)}
           </button>
         ))}
       </div>
       <label className="flex gap-4 items-center text-sm">
-        Wykonany czas (min)
+        {t("weekend.minutes")}
         <input
           className="number-input w-24"
           type="number"
@@ -57,7 +51,7 @@ export function WeekendCard() {
           setSaved(true);
         }}
       >
-        {saved ? "Aktywność zapisana" : "Zapisz wykonaną aktywność"}
+        {t(saved ? "weekend.saved" : "weekend.save")}
       </button>
     </section>
   );

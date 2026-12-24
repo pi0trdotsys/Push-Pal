@@ -1,6 +1,7 @@
 import { ExerciseGuide } from "./exercise-guide";
 import { exerciseFor } from "@/lib/plan-30";
-import { EXERCISES } from "@/lib/exercises";
+import { exerciseName } from "@/lib/exercises";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import { dayVolume, isRestDay, weekdayLabel, type DayPlan } from "@/lib/plan-30";
 import { releaseDay, updateDay } from "@/lib/session-store";
 
@@ -16,6 +17,7 @@ export function DayRow({
   open: boolean;
   onToggle: () => void;
 }) {
+  const { lang, t, n } = useLanguage();
   const draft = plan.sets;
   const rest = isRestDay(plan);
 
@@ -29,30 +31,33 @@ export function DayRow({
         <span className="font-mono text-[11px] text-muted-foreground w-8">
           D{String(plan.day).padStart(2, "0")}
         </span>
-        <span className="text-[11px] tracking-widest uppercase text-muted-foreground w-10">
-          {weekdayLabel(plan.date)} · {plan.training === "dumbbells" ? "H" : "P"}
+        <span className="text-[11px] tracking-widest uppercase whitespace-nowrap text-muted-foreground w-10">
+          {weekdayLabel(lang, plan.date)} · {t(`training.${plan.training}Letter`)}
         </span>
         <span
           className={`flex-1 text-right tabular-nums ${
             rest ? "text-muted-foreground text-sm" : "text-lg font-bold"
           } ${isToday ? "text-accent" : ""}`}
         >
-          {rest ? "wolne" : dayVolume(plan)}
+          {rest ? t("day.off") : dayVolume(plan)}
         </span>
         {plan.manual && (
-          <span className="text-[9px] tracking-widest uppercase text-muted-foreground">ręczne</span>
+          <span className="text-[9px] tracking-widest uppercase text-muted-foreground">
+            {t("day.manual")}
+          </span>
         )}
       </button>
 
       {open && (
         <div className="pb-5 space-y-4">
           <p className="text-sm text-muted-foreground">
-            {plan.training === "dumbbells" ? "Hantle: barki, biceps i triceps" : "Pompki"} · przerwa{" "}
-            {plan.rest} s
+            {t(plan.training === "dumbbells" ? "training.dumbbellsParts" : "training.pushups")} ·{" "}
+            {t("day.rest", { seconds: plan.rest })}
           </p>
           {plan.sets.map((reps, i) => (
             <p key={i} className="text-xs text-muted-foreground">
-              Seria {i + 1}: {EXERCISES[exerciseFor(plan, i)].name} · {reps} powt.
+              {t("training.set", { number: i + 1 })}: {exerciseName(lang, exerciseFor(plan, i))} ·{" "}
+              {n("training.reps", reps)}
             </p>
           ))}
           {[...new Set(plan.sets.map((_, i) => exerciseFor(plan, i)))].map((id) => (
@@ -69,7 +74,7 @@ export function DayRow({
                 <button
                   onClick={() => commit(draft.map((r, j) => (j === i ? Math.max(1, r - 1) : r)))}
                   className="px-3 py-2 text-muted-foreground"
-                  aria-label={`Mniej w serii ${i + 1}`}
+                  aria-label={t("day.lessInSet", { number: i + 1 })}
                 >
                   –
                 </button>
@@ -77,7 +82,7 @@ export function DayRow({
                 <button
                   onClick={() => commit(draft.map((r, j) => (j === i ? Math.min(120, r + 1) : r)))}
                   className="px-3 py-2 text-muted-foreground"
-                  aria-label={`Więcej w serii ${i + 1}`}
+                  aria-label={t("day.moreInSet", { number: i + 1 })}
                 >
                   +
                 </button>
@@ -91,21 +96,21 @@ export function DayRow({
               onClick={() => commit([...draft, draft.at(-1) ?? 10])}
               className="text-muted-foreground hover:text-foreground"
             >
-              + seria
+              {t("day.addSet")}
             </button>
             {draft.length > 0 && (
               <button
                 onClick={() => commit(draft.slice(0, -1))}
                 className="text-muted-foreground hover:text-foreground"
               >
-                – seria
+                {t("day.removeSet")}
               </button>
             )}
             <button
               onClick={() => commit([])}
               className="text-muted-foreground hover:text-foreground"
             >
-              dzień wolny
+              {t("day.makeOff")}
             </button>
             {plan.manual && (
               <button
@@ -115,7 +120,7 @@ export function DayRow({
                 }}
                 className="text-muted-foreground hover:text-foreground"
               >
-                przywróć generator
+                {t("day.release")}
               </button>
             )}
           </div>

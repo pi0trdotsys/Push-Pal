@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { useAppState, todayPlan } from "@/lib/session-store";
 import { buildCalendar, calendarTitle, calendarDescription, eventTimes } from "@/lib/calendar";
 const calendar = registerPlugin<{
@@ -10,7 +12,7 @@ const calendar = registerPlugin<{
     end: number;
     reminder: boolean;
   }): Promise<void>;
-  shareCalendar(o: { content: string }): Promise<void>;
+  shareCalendar(o: { content: string; name: string; title: string }): Promise<void>;
 }>("TrainingWidget");
 function download(content: string, name: string) {
   const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
@@ -21,11 +23,12 @@ function download(content: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function CalendarOptions() {
+  const { lang, t } = useLanguage();
   const app = useAppState(),
     day = todayPlan(app),
     [time, setTime] = useState("18:00"),
     [reminder, setReminder] = useState(false),
-    [message, setMessage] = useState(""),
+    [message, setMessage] = useState<MessageKey | null>(null),
     [busy, setBusy] = useState(false);
   const native = Capacitor.isNativePlatform();
   async function addToday() {
@@ -34,18 +37,20 @@ export function CalendarOptions() {
       const times = eventTimes(day, time);
       if (native) {
         await calendar.addCalendarEvent({
-          title: calendarTitle(day),
-          description: calendarDescription(day),
+          title: calendarTitle(lang, day),
+          description: reminder
+            ? `${calendarDescription(lang, day)}\n${t("calendar.setReminder")}`
+            : calendarDescription(lang, day),
           ...times,
           reminder,
         });
-        setMessage("Otwarto kalendarz telefonu. Sprawdź termin i zapisz wydarzenie.");
+        setMessage("calendar.opened");
       } else {
-        download(buildCalendar([day], time, reminder), "push-trening.ics");
-        setMessage("Pobrano wydarzenie. Otwórz plik w swoim kalendarzu.");
+        download(buildCalendar(lang, [day], time, reminder), t("calendar.fileToday"));
+        setMessage("calendar.downloaded");
       }
     } catch {
-      setMessage("Nie udało się otworzyć kalendarza. Użyj eksportu pliku .ics.");
+      setMessage("calendar.openFailed");
     } finally {
       setBusy(false);
     }
@@ -53,25 +58,23 @@ export function CalendarOptions() {
   async function exportPlan() {
     setBusy(true);
     try {
-      const content = buildCalendar(app.plan, time, reminder);
-      if (native) await calendar.shareCalendar({ content });
-      else download(content, "push-plan-30-dni.ics");
-      setMessage("Otwórz plik .ics w kalendarzu i potwierdź import.");
+      const content = buildCalendar(lang, app.plan, time, reminder);
+      const name = t("calendar.filePlan");
+      if (native) await calendar.shareCalendar({ content, name, title: t("calendar.share") });
+      else download(content, name);
+      setMessage("calendar.exported");
     } catch {
-      setMessage("Nie udało się udostępnić pliku kalendarza.");
+      setMessage("calendar.exportFailed");
     } finally {
       setBusy(false);
     }
   }
   return (
     <section className="panel space-y-4">
-      <h2 className="text-xl font-semibold">Kalendarz w telefonie</h2>
-      <p className="text-sm text-muted-foreground">
-        Wybierz godzinę. Możesz dodać dzisiejszy trening albo zaimportować najbliższe 30 dni. Zmiany
-        planu w aplikacji nie aktualizują automatycznie kalendarza.
-      </p>
+      <h2 className="text-xl font-semibold">{t("calendar.title")}</h2>
+      <p className="text-sm text-muted-foreground">{t("calendar.text")}</p>
       <label className="flex justify-between items-center text-sm">
-        Godzina treningu
+        {t("calendar.time")}
         <input
           className="number-input"
           type="time"
@@ -86,28 +89,26 @@ export function CalendarOptions() {
           checked={reminder}
           onChange={(e) => setReminder(e.target.checked)}
         />
-        Przypomnienie 15 min wcześniej
+        {t("calendar.reminder")}
       </label>
-      <p className="text-xs text-muted-foreground">
-        Godziny są lokalne. W edytorze telefonu sprawdź także ustawienie przypomnienia.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("calendar.note")}</p>
       <button
         disabled={busy || !time || !day.sets.length}
         className="primary-button"
         onClick={() => void addToday()}
       >
-        Dodaj dzisiejszy trening
+        {t("calendar.addToday")}
       </button>
       <button
         disabled={busy || !time}
         className="secondary-button w-full"
         onClick={() => void exportPlan()}
       >
-        Eksportuj 30 dni do kalendarza (.ics)
+        {t("calendar.export")}
       </button>
       {message && (
         <p className="text-sm" role="status">
-          {message}
+          {t(message)}
         </p>
       )}
     </section>

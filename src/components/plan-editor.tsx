@@ -1,4 +1,5 @@
 import { type PlanVariant } from "@/lib/plan-30";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 export function PlanEditor({
   volume,
   onChange,
@@ -7,15 +8,14 @@ export function PlanEditor({
   volume: number;
   onChange: (variant: PlanVariant, volume: number) => void;
 }) {
+  const { t, n } = useLanguage();
   return (
     <div className="panel space-y-5">
-      <p className="eyebrow text-accent">Pompki ↔ hantle · około 15 min dziennie</p>
-      <p className="text-sm text-muted-foreground">
-        Pompki: pięć serii. Hantle: barki, biceps i triceps, po dwie serie po 10 powtórzeń. Każda
-        sesja ma rozgrzewkę, przerwy i wyciszenie. Dni wolne możesz ustawić poniżej.
-      </p>
+      <p className="eyebrow text-accent">{t("plan.rhythm")}</p>
+      <p className="text-sm text-muted-foreground">{t("plan.rhythmText")}</p>
       <label className="block">
-        Cel treningu pompek <strong className="float-right">{volume} pompek</strong>
+        {t("plan.pushupGoal")}{" "}
+        <strong className="float-right">{n("training.pushupCount", volume)}</strong>
         <input
           className="w-full mt-5 accent-[var(--accent)]"
           type="range"

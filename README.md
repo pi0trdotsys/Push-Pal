@@ -17,13 +17,13 @@
 
 </div>
 
-PUSH is a personal training plan for people who want to move every day without a gym. It says what to do today, leads you through the sets and breaks, and suggests a slightly bigger goal once the last workouts felt easy. Everything works offline, without an account and without an AI model. It runs on Android and in a browser; the interface is in Polish.
+PUSH is a personal training plan for people who want to move every day without a gym. It says what to do today, leads you through the sets and breaks, and suggests a slightly bigger goal once the last workouts felt easy. Everything works offline, without an account and without an AI model. It runs on Android and in a browser.
 
 ## Screenshots
 
 | Today | Workout | Progress | Plan |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/dzis-v2.jpg" width="180" alt="Today: 60 push-ups in five sets and the rhythm of the week"> | <img src="docs/screenshots/sesja.png" width="180" alt="Workout: animated push-up diagram, 8 of 12 reps done"> | <img src="docs/screenshots/postepy.png" width="180" alt="Progress: the last 7 days and a suggested new goal"> | <img src="docs/screenshots/plan.png" width="180" alt="Plan: push-up goal and calendar export"> |
+| <img src="docs/screenshots/en/today.png" width="180" alt="Today: 60 push-ups in five sets and the rhythm of the week"> | <img src="docs/screenshots/en/workout.png" width="180" alt="Workout: animated push-up diagram, 8 of 12 reps done"> | <img src="docs/screenshots/en/progress.png" width="180" alt="Progress: the last 7 days and a suggested new goal"> | <img src="docs/screenshots/en/plan.png" width="180" alt="Plan: push-up goal and calendar export"> |
 
 The pictures show sample data.
 
@@ -37,6 +37,7 @@ The pictures show sample data.
 - **Goals that grow with you**: after three comparable workouts the app suggests a small change. Nothing changes until you accept it.
 - **Home-screen widget on Android**: today's workout, goal and time, in any size you give it.
 - **Calendar export**: today's workout in the phone's calendar, or the next 30 days as an `.ics` file.
+- **Polish and English**: the app and its widget follow the language of the phone, or the one you pick at the end of the Plan tab.
 - **Updates from inside the Android app**: it finds a new version, lists everything that changed and installs it once you confirm. It never interrupts a workout.
 
 ## Getting started
@@ -49,7 +50,7 @@ The pictures show sample data.
 
 ### Update
 
-The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Push-Pal/releases). It looks for them when you open it, at most every 6 hours. About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of changes and an **Update** button. A switch in the **Updates** section turns the notifications off. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your data stays. You can also check by hand and read the history of changes under **Aktualizacje** at the end of the Plan tab.
+The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Push-Pal/releases). It looks for them when you open it, at most every 6 hours. About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of changes and an **Update** button. A switch in the **Updates** section turns the notifications off. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your data stays. You can also check by hand and read the history of changes under **Updates** at the end of the Plan tab.
 
 Version 1.0.0 cannot do this yet: take the next version from the release page yourself.
 
@@ -105,7 +106,7 @@ It works with the app closed: the app leaves its data in SharedPreferences (`Tra
 
 ## Phone calendar
 
-Choose the time of your workout in Plan, under **Kalendarz w telefonie**.
+Choose the time of your workout in Plan, under **Phone calendar**.
 
 - **Android**: adding today's workout opens the system event editor, where you check the time and the reminder and save it. The app does not ask for access to your calendar.
 - **Browser**: the event is downloaded as an `.ics` file.
@@ -142,12 +143,14 @@ Your workouts stay on your device. There is no account and no server of ours. Th
 ## Development
 
 ```bash
-npm test                 # training logic, tests/training.test.mjs
+npm test                 # training logic and texts in both languages, tests/
 npm run typecheck
 npm run lint
 ```
 
 The screens and logic in `src/` are shared. The web version is rendered on the server, the phone gets a static build that starts in `src/mobile-main.tsx`.
+
+The texts of the app are in `src/lib/i18n/messages.ts`, those of the widget in `res/values` and `res/values-pl`. A text missing in one language, or written outside these files, fails the tests.
 
 Before a release, check on a phone: both sensors and a phone without them, leaving the app and killing it, resuming, a small, wide and tall widget, a change of date, starting from the widget, the calendar editor and importing the `.ics` file. The JavaScript tests do not replace this.
 

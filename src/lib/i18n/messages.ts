@@ -123,8 +123,8 @@ export const pl = {
   "sensor.unavailable": "Czujnik jest niedostępny. Wybierz tryb ręczny lub drugi czujnik.",
   "sensor.needsAndroid": "Automatyczne liczenie wymaga czujnika Androida. Użyj trybu ręcznego.",
 
-  "guide.volume.one": "{count} seria × {reps} powtórzeń",
-  "guide.volume.other": "{count} serie × {reps} powtórzeń",
+  "guide.volume.one": "{count} seria × {reps}",
+  "guide.volume.other": "{count} serie × {reps}",
   "guide.diagram": "{exercise}: schemat pozycji początkowej i końcowej",
   "guide.viewTriceps": "Widok z boku · ramiona nieruchome",
   "guide.viewCurl": "Widok z boku · obie ręce pracują równocześnie",
@@ -436,8 +436,8 @@ export const en: Record<MessageKey, string> = {
   "sensor.unavailable": "The sensor is not available. Count by hand or pick the other sensor.",
   "sensor.needsAndroid": "Automatic counting needs an Android sensor. Count by hand instead.",
 
-  "guide.volume.one": "{count} set × {reps} reps",
-  "guide.volume.other": "{count} sets × {reps} reps",
+  "guide.volume.one": "{count} set × {reps}",
+  "guide.volume.other": "{count} sets × {reps}",
   "guide.diagram": "{exercise}: diagram of the start and end position",
   "guide.viewTriceps": "Side view · upper arms stay still",
   "guide.viewCurl": "Side view · both arms work together",

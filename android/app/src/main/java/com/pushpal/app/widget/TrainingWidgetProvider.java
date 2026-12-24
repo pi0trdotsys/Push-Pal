@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
@@ -22,7 +24,10 @@ import java.util.TimeZone;
 import java.util.Map;
 import java.util.LinkedHashMap;
 
-/** Native home-screen UI; reads shared data without starting the WebView. */
+/**
+ * Native home-screen UI; reads shared data without starting the WebView. The language comes with the data,
+ * so the widget speaks like the app. Data saved before English was added has no language and stays Polish.
+ */
 public class TrainingWidgetProvider extends AppWidgetProvider {
     public static void updateAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
@@ -49,12 +54,22 @@ public class TrainingWidgetProvider extends AppWidgetProvider {
             m.updateAppWidget(id, layout(c, id, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 80)));
         }
     }
+    /** Texts in the language of the app; before its first start there is no data, so in the language of the phone. */
+    private static Resources words(Context c, String raw) {
+        if (raw == null) return c.getResources();
+        String language = "pl";
+        try { language = new JSONObject(raw).optString("language", "pl"); } catch(Exception ignored) { }
+        Configuration config = new Configuration(c.getResources().getConfiguration());
+        config.setLocale(new Locale(language));
+        return c.createConfigurationContext(config).getResources();
+    }
     private static RemoteViews layout(Context c, int id, int width, int height) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.training_widget);
-        String title = "PUSH", value = "Zacznij", detail = "Otwórz aplikację i ułóż swój plan", action = "Otwórz", trend = "Twój rytm zaczyna się dziś";
+        String raw = c.getSharedPreferences("push_widget", 0).getString("payload", null);
+        Resources r = words(c, raw);
+        String title = "PUSH", value = r.getString(R.string.widget_begin), detail = r.getString(R.string.widget_make_plan), action = r.getString(R.string.widget_open), trend = r.getString(R.string.widget_rhythm);
         boolean openSession = false;
         try {
-            String raw = c.getSharedPreferences("push_widget", 0).getString("payload", null);
             if (raw != null) {
                 JSONObject data = new JSONObject(raw);
                 String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
@@ -74,15 +89,16 @@ public class TrainingWidgetProvider extends AppWidgetProvider {
                 long todayMs=utc.parse(today).getTime();
                 if(history!=null)for(int i=0;i<history.length();i++){JSONObject h=history.getJSONObject(i);String date=h.getString("date");boolean sameKind=("dumbbells".equals(h.optString("training")))==dumbbells;if(today.equals(date)&&sameKind&&h.optBoolean("completed"))done=true;long age=todayMs-utc.parse(date).getTime();if(age>=0&&age<7*86400000L&&sameKind)weekReps+=h.optInt("reps");}
                 boolean active=data.optBoolean("active");
-                title=active?"PUSH · WZNÓW":done?"PUSH · GOTOWE":off?"PUSH · ODPOCZYNEK":dumbbells?"PUSH · HANTLE":"PUSH · POMPKI";
-                value=active?"Wznów":done?"✓":off?"OFF":String.valueOf(total);
+                title=r.getString(active?R.string.widget_title_resume:done?R.string.widget_title_done:off?R.string.widget_title_rest:dumbbells?R.string.widget_title_dumbbells:R.string.widget_title_pushups);
+                value=active?r.getString(R.string.widget_resume):done?"✓":off?"OFF":String.valueOf(total);
                 int minutes=Math.round((180+total*3+Math.max(0,series-1)*rest)/60f);
-                detail=active?"Twój postęp czeka":done?"Dobra robota. Teraz regeneracja.":off?"Dzień wolny":series+" serii · około "+minutes+" min";
-                action=active?"Wznów":off||done?"Otwórz":"Start";
+                detail=active?r.getString(R.string.widget_progress_waits):done?r.getString(R.string.widget_well_done):off?r.getString(R.string.widget_day_off):r.getQuantityString(R.plurals.widget_sets,series,series,minutes);
+                action=r.getString(active?R.string.widget_resume:off||done?R.string.widget_open:R.string.widget_start);
                 openSession=active||(!off&&!done);
-                trend=weekReps+(dumbbells?" powt. z hantlami / 7 dni":" pompek / 7 dni");
+                trend=r.getQuantityString(dumbbells?R.plurals.widget_week_dumbbells:R.plurals.widget_week_pushups,weekReps,weekReps);
             }
-        } catch(Exception ignored) { detail="Otwórz aplikację, aby odświeżyć plan"; }
+        } catch(Exception ignored) { detail=r.getString(R.string.widget_refresh); }
+        v.setContentDescription(R.id.widget_root,r.getString(R.string.widget_content));
         v.setTextViewText(R.id.widget_title,title);
         v.setTextViewText(R.id.widget_value,value);
         v.setTextViewText(R.id.widget_detail,detail);

@@ -11,7 +11,7 @@ const iso = z
   .refine((value) => {
     const date = new Date(`${value}T12:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-  }, "Nieprawidłowa data kalendarzowa");
+  }, "Invalid calendar date");
 const count = z.number().int().min(0).max(10000);
 const training = z.enum(["pushups", "dumbbells"]);
 const exercise = z.enum(["pushup", "lateral-raise", "hammer-curl", "triceps-extension"]);
