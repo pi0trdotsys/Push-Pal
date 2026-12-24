@@ -183,7 +183,8 @@ public class PushPalDeviceTest {
             assertEquals(300,new JSONObject(backup).getJSONArray("history").length());
             assertFalse("Temporary copy removed",new File(context.getCacheDir(),"backup-pending.json").exists());
             // Lose everything, then restore from the file that was just written.
-            js("localStorage.clear()");reloadAndWaitFor("Ułóż mój plan");click("Plan");waitFor("Twoje dane");
+            js("localStorage.clear()");reloadAndWaitFor("Twoje dane");
+            assertEquals("Nothing left before the restore","null",js("localStorage.getItem('push-pal:state:v2')"));
             js("(()=>{const files=new DataTransfer();files.items.add(new File(["+JSONObject.quote(backup)+"],'push-pal.json',{type:'application/json'}));const input=document.querySelector('input[type=file]');input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()");
             waitFor("Przywrócenie zastąpi bieżący plan");click("Przywróć dane");waitFor("Kopia została przywrócona.");
             assertEquals("Same entries after restore",before,js("localStorage.getItem('push-pal:state:v2')"));
