@@ -83,7 +83,7 @@ W trybie ręcznym wpisujesz lub korygujesz wykonane powtórzenia i ciężar jedn
 
 Postęp zapisujemy przy każdej zmianie i co 5 sekund aktywnej sesji. Po wyjściu do tła lub ponownym otwarciu trening jest w pauzie. Awaryjny restart odzyskuje czas do ostatniego punktu zapisu. Serie wymagają jawnego zatwierdzenia. Wcześniejsze zakończenie zachowuje częściowy wynik. Zapis sesji jest idempotentny po identyfikatorze.
 
-Stan `push-pal:state:v2` jest walidowany przez Zod. Import v1 zachowuje historię; stary zapis pozostaje dostępny. Historia nie ma limitu 60 sesji. Eksport i import JSON są w Planie. Import zastępuje dane dopiero po potwierdzeniu w aplikacji. Uszkodzony rekord jest kopiowany pod klucz `push-pal:recovery:<timestamp>`, jeżeli zapis jest dostępny. Brak dostępu do pamięci pokazuje ostrzeżenie.
+Stan `push-pal:state:v2` jest walidowany przez Zod. Import v1 zachowuje historię; stary zapis pozostaje dostępny. Historia nie ma limitu 60 sesji. Eksport i import JSON są w Planie. Na Androidzie eksport otwiera systemowe okno zapisu, więc plik zostaje w wybranym miejscu także po odinstalowaniu aplikacji; w przeglądarce to zwykłe pobranie. Import zastępuje dane dopiero po potwierdzeniu w aplikacji. Uszkodzony rekord jest kopiowany pod klucz `push-pal:recovery:<timestamp>`, jeżeli zapis jest dostępny. Brak dostępu do pamięci pokazuje ostrzeżenie.
 
 ## Postępy
 

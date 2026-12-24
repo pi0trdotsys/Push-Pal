@@ -83,7 +83,7 @@ In manual mode you enter or correct the completed reps and the weight of one dum
 
 Progress is saved on every change and every 5 seconds of an active session. After going to the background or reopening the app, the workout is paused. A crash restart recovers time up to the last save point. Sets require explicit confirmation. Finishing early keeps the partial result. Session saving is idempotent by identifier.
 
-The `push-pal:state:v2` state is validated by Zod. A v1 import keeps the history; the old save remains available. History has no 60-session limit. JSON export and import are in Plan. An import replaces data only after confirmation in the app. A corrupted record is copied to the key `push-pal:recovery:<timestamp>` if storage is writable. No storage access shows a warning.
+The `push-pal:state:v2` state is validated by Zod. A v1 import keeps the history; the old save remains available. History has no 60-session limit. JSON export and import are in Plan. On Android the export opens the system save dialog, so the file stays where you put it even after the app is uninstalled; in the browser it is a regular download. An import replaces data only after confirmation in the app. A corrupted record is copied to the key `push-pal:recovery:<timestamp>` if storage is writable. No storage access shows a warning.
 
 ## Progress
 
