@@ -18,7 +18,8 @@ const config: CapacitorConfig = {
   },
   plugins: {
     // Aplikacja jest zawsze ciemna, więc zegar i ikony paska stanu zostają białe także w jasnym trybie telefonu.
-    SystemBars: { style: "DARK" },
+    // Strona ma `viewport-fit=cover`. Capacitor wie o tym od startu, więc logo na ekranie startowym nie przeskakuje.
+    SystemBars: { style: "DARK", initialViewportFitValueHint: "cover" },
   },
 };
 
