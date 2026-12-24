@@ -10,6 +10,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - W trakcie treningu aplikacja nie proponuje aktualizacji.
 - Nowy ekran startowy: pierścień się zapełnia, a kropka robi dwie pompki. Na dole jest logo NullPointer Studio (Android 12 i nowsze).
 - Znak studia na końcu zakładki Plan.
+- Zegar i ikony na górnym pasku są białe także wtedy, gdy telefon jest w jasnym trybie. Wcześniej były czarne na czarnym tle.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
 
 ## 1.0.0 (2026-11-08)
