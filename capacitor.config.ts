@@ -16,6 +16,10 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: "#000000",
   },
+  plugins: {
+    // Aplikacja jest zawsze ciemna, więc zegar i ikony paska stanu zostają białe także w jasnym trybie telefonu.
+    SystemBars: { style: "DARK" },
+  },
 };
 
 export default config;

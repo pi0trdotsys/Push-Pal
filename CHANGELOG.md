@@ -8,6 +8,9 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Aktualizacje z wnętrza aplikacji: PUSH znajduje nową wersję, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Twoje dane zostają.
 - Sekcja „Aktualizacje” na końcu zakładki Plan: zainstalowana wersja, sprawdzanie na żądanie i historia zmian.
 - W trakcie treningu aplikacja nie proponuje aktualizacji.
+- Nowy ekran startowy: pierścień się zapełnia, a kropka robi dwie pompki. Na dole jest logo NullPointer Studio (Android 12 i nowsze).
+- Znak studia na końcu zakładki Plan.
+- Zegar i ikony na górnym pasku są białe także wtedy, gdy telefon jest w jasnym trybie. Wcześniej były czarne na czarnym tle.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
 
 ## 1.0.0 (2026-11-08)

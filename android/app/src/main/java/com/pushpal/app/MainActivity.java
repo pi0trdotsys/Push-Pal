@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TrainingWidgetPlugin.class);
         registerPlugin(BackupFilePlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        AppSplash.show(this);
         super.onCreate(savedInstanceState);
     }
     @Override
