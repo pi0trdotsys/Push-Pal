@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppUpdatePlugin.class);
         AppSplash.show(this);
         super.onCreate(savedInstanceState);
+        RestoredLanguage.correct(this);
     }
     @Override
     protected void onNewIntent(Intent intent) {
